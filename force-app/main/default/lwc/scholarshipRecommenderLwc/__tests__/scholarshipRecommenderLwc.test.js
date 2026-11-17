@@ -52,6 +52,29 @@ describe("c-scholarship-recommender-lwc", () => {
         jest.clearAllMocks();
     });
 
+    describe("word count", () => {
+        it("shows 0 words when nothing was written yet", async () => {
+            const element = await mountWith(readyData());
+
+            expect(q(element, '[data-id="word-count"]').textContent).toBe("Word count: 0");
+        });
+
+        it("counts the words of a recommendation that was saved earlier", async () => {
+            const element = await mountWith(readyData({recommendationHtml: "<p>one two three</p>"}));
+
+            expect(q(element, '[data-id="word-count"]').textContent).toBe("Word count: 3");
+        });
+
+        it("updates while typing, ignoring the HTML markup", async () => {
+            const element = await mountWith(readyData());
+
+            typeRecommendation(element, "<p>One <b>two</b></p><p>three four</p>");
+            await flushPromises();
+
+            expect(q(element, '[data-id="word-count"]').textContent).toBe("Word count: 4");
+        });
+    });
+
     describe("opening the link", () => {
         it("asks Apex about the recId in the URL, and nothing else", async () => {
             await mountWith(readyData());

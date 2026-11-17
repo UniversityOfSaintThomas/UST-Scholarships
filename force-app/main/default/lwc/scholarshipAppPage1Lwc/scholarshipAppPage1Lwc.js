@@ -4,6 +4,7 @@ import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getPageData from "@salesforce/apex/ScholarshipAppPage1LwcController.getPageData";
 import saveCriteria from "@salesforce/apex/ScholarshipAppPage1LwcController.saveCriteria";
 import {parseNumber, validateCriteria} from "./criteriaValidation";
+import {reduceError} from "c/scholarshipAppLwcUtils";
 
 // Values returned by ScholarshipLwcService.getAccessStatus()
 const STATUS_OPEN = "OPEN";
@@ -133,7 +134,7 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
             this.gpa = this.toInputValue(data.declaredGpa);
             this.actSat = this.toInputValue(data.declaredActSat);
         } catch (error) {
-            this.errorMessage = this.reduceError(error);
+            this.errorMessage = reduceError(error);
         } finally {
             // Keep the spinner up while the browser navigates away.
             this.isLoading = redirected;
@@ -203,7 +204,7 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
             }
             this.errorMessage = result.message;
         } catch (error) {
-            this.errorMessage = this.reduceError(error);
+            this.errorMessage = reduceError(error);
         } finally {
             this.isSaving = navigating;
         }
@@ -235,12 +236,5 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
 
     toInputValue(value) {
         return value === null || value === undefined ? "" : String(value);
-    }
-
-    reduceError(error) {
-        if (error && error.body && error.body.message) {
-            return error.body.message;
-        }
-        return (error && error.message) || "An unexpected error occurred. Please try again.";
     }
 }

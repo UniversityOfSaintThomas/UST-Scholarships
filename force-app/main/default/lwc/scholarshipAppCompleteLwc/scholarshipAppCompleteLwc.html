@@ -42,9 +42,9 @@
                     </div>
                 </template>
 
-                <h2 class="slds-text-heading_medium slds-p-vertical_small" data-id="what-next">What happens next?</h2>
-                <template lwc:if={hasDescription}>
-                    <lightning-formatted-rich-text value={descriptionHtml}></lightning-formatted-rich-text>
+                <template lwc:if={hasAwardProcessDescription}>
+                    <h2 class="slds-text-heading_medium slds-p-vertical_small" data-id="what-next">What happens next?</h2>
+                    <lightning-formatted-rich-text value={awardProcessDescriptionHtml}></lightning-formatted-rich-text>
                 </template>
             </div>
         </div>

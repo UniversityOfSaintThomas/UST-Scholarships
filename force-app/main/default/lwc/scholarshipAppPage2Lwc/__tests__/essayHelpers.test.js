@@ -3,31 +3,8 @@ import {
     DELIVERY_INPUT,
     DELIVERY_OPTIONS,
     DELIVERY_UPLOAD,
-    hasText,
     initialDelivery
 } from "../essayHelpers";
-
-describe("hasText", () => {
-    it("is false for empty text and editor leftovers", () => {
-        expect(hasText(null)).toBe(false);
-        expect(hasText(undefined)).toBe(false);
-        expect(hasText("")).toBe(false);
-        expect(hasText("   ")).toBe(false);
-        expect(hasText("<p><br></p>")).toBe(false);
-        expect(hasText("<p>&nbsp;</p>")).toBe(false);
-        expect(hasText("<p> </p><p>&nbsp;</p>")).toBe(false);
-    });
-
-    it("is true when there is visible text", () => {
-        expect(hasText("<p>Hello</p>")).toBe(true);
-        expect(hasText("plain text")).toBe(true);
-        expect(hasText("<p><strong>x</strong></p>")).toBe(true);
-    });
-
-    it("is true for an image even without text", () => {
-        expect(hasText('<p><img src="https://example.com/a.png"></p>')).toBe(true);
-    });
-});
 
 describe("initialDelivery", () => {
     it("is always typing when the essay cannot be uploaded", () => {

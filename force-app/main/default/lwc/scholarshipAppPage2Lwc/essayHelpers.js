@@ -2,6 +2,8 @@
  * Pure helpers for the essay sections of Page 2. Kept free of any LWC imports so they can be unit tested.
  */
 
+import {hasText} from "c/scholarshipAppLwcUtils";
+
 // How the applicant chooses to give an essay answer (the "I will enter my answer by:" select in the VF page).
 export const DELIVERY_UPLOAD = "upload";
 export const DELIVERY_INPUT = "input";
@@ -10,19 +12,6 @@ export const DELIVERY_OPTIONS = [
     {label: "Uploading an essay", value: DELIVERY_UPLOAD},
     {label: "Copy and pasting an essay", value: DELIVERY_INPUT}
 ];
-
-/**
- * True when rich text contains something visible, so editor leftovers such as "<p><br></p>" count as empty.
- */
-export function hasText(html) {
-    if (!html) {
-        return false;
-    }
-    if (/<img/i.test(html)) {
-        return true;
-    }
-    return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim() !== "";
-}
 
 /**
  * The option selected when the page opens, as in the VF page: "upload" when a file is already uploaded,

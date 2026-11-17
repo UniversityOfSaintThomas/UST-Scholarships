@@ -1,4 +1,5 @@
-import {DELIVERY_INPUT, DELIVERY_UPLOAD, hasText} from "./essayHelpers";
+import {hasText} from "c/scholarshipAppLwcUtils";
+import {DELIVERY_INPUT, DELIVERY_UPLOAD} from "./essayHelpers";
 import {isValidEmail} from "./recommenderHelpers";
 
 /**

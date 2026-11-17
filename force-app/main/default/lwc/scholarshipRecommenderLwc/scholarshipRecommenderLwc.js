@@ -2,26 +2,11 @@ import {LightningElement, wire} from "lwc";
 import {CurrentPageReference} from "lightning/navigation";
 import getRecommendationRequest from "@salesforce/apex/ScholarshipRecommenderLwcController.getRecommendationRequest";
 import submitRecommendation from "@salesforce/apex/ScholarshipRecommenderLwcController.submitRecommendation";
+import {countHtmlWords, hasText, reduceError} from "c/scholarshipAppLwcUtils";
 
 // Values returned by ScholarshipRecommenderLwcController.
 const STATUS_READY = "READY";
 const STATUS_RECEIVED = "RECEIVED";
-
-/**
- * True when rich text contains something visible, so editor leftovers such as "<p><br></p>" count as empty.
- *
- * @param {string} html The rich text to check.
- * @returns {boolean} True when there is visible text or an image.
- */
-function hasText(html) {
-    if (!html) {
-        return false;
-    }
-    if (/<img/i.test(html)) {
-        return true;
-    }
-    return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim() !== "";
-}
 
 /**
  * Page an outside recommender opens from the emailed link (LWC replacement for the ScholarshipRecommender VF
@@ -92,6 +77,10 @@ export default class ScholarshipRecommenderLwc extends LightningElement {
         return !!(this.request && this.request.scholarshipDescriptionHtml);
     }
 
+    get wordCountLabel() {
+        return `Word count: ${countHtmlWords(this.recommendation)}`;
+    }
+
     get hasQuestion() {
         return !!(this.request && this.request.questionHtml);
     }
@@ -121,7 +110,7 @@ export default class ScholarshipRecommenderLwc extends LightningElement {
                 this.invalidLink = true;
             }
         } catch (error) {
-            this.loadError = this.reduceError(error);
+            this.loadError = reduceError(error);
         } finally {
             this.isLoading = false;
         }
@@ -158,16 +147,9 @@ export default class ScholarshipRecommenderLwc extends LightningElement {
                 this.invalidLink = true;
             }
         } catch (error) {
-            this.submitError = this.reduceError(error);
+            this.submitError = reduceError(error);
         } finally {
             this.isSaving = false;
         }
-    }
-
-    reduceError(error) {
-        if (error && error.body && error.body.message) {
-            return error.body.message;
-        }
-        return (error && error.message) || "An unexpected error occurred. Please try again.";
     }
 }

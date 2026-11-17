@@ -92,10 +92,10 @@ describe("c-scholarship-app-complete-lwc", () => {
             expect(q(element, "lightning-formatted-rich-text").value).toBe("<p>We will review your application.</p>");
         });
 
-        it("still shows the heading, as the VF page did, when there is no description", async () => {
+        it("hides 'What happens next?' when there is no description", async () => {
             const element = await mountWith(completeData({reviewAwardProcessDescriptionHtml: null}));
 
-            expect(q(element, '[data-id="what-next"]')).not.toBeNull();
+            expect(q(element, '[data-id="what-next"]')).toBeNull();
             expect(q(element, "lightning-formatted-rich-text")).toBeNull();
         });
 

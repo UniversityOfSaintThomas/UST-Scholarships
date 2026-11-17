@@ -1,6 +1,7 @@
 import {api, LightningElement, wire} from "lwc";
 import {CurrentPageReference, NavigationMixin} from "lightning/navigation";
 import getPageData from "@salesforce/apex/ScholarshipAppCompleteLwcController.getPageData";
+import {reduceError} from "c/scholarshipAppLwcUtils";
 
 // Values returned by ScholarshipLwcService.getAccessStatus(). Only a submitted application (COMPLETE) is shown.
 const STATUS_COMPLETE = "COMPLETE";
@@ -51,11 +52,11 @@ export default class ScholarshipAppCompleteLwc extends NavigationMixin(Lightning
         return `Your application for the ${this.scholarshipName} has been received and is being reviewed.`;
     }
 
-    get hasDescription() {
+    get hasAwardProcessDescription() {
         return !!(this.pageData && this.pageData.reviewAwardProcessDescriptionHtml);
     }
 
-    get descriptionHtml() {
+    get awardProcessDescriptionHtml() {
         return this.pageData ? this.pageData.reviewAwardProcessDescriptionHtml : "";
     }
 
@@ -102,7 +103,7 @@ export default class ScholarshipAppCompleteLwc extends NavigationMixin(Lightning
             }
             this.pageData = data;
         } catch (error) {
-            this.loadError = this.reduceError(error);
+            this.loadError = reduceError(error);
         } finally {
             // Keep the spinner up while the browser navigates away.
             this.isLoading = redirected;
@@ -135,12 +136,5 @@ export default class ScholarshipAppCompleteLwc extends NavigationMixin(Lightning
             attributes: {name: pageName},
             state: carrySid && this.sid ? {sid: this.sid} : {}
         }, true);
-    }
-
-    reduceError(error) {
-        if (error && error.body && error.body.message) {
-            return error.body.message;
-        }
-        return (error && error.message) || "An unexpected error occurred. Please try again.";
     }
 }

@@ -380,6 +380,37 @@ describe("c-scholarship-app-page2-lwc", () => {
             await flushPromises();
         }
 
+        describe("word count", () => {
+            it("shows the word count of a saved typed essay", async () => {
+                const element = await mountWith(essayData([essay(1, {allowUpload: false, answerHtml: "<p>one two three</p>"})]));
+
+                expect(q(element, '[data-id="essay-word-count"]').textContent).toBe("Word count: 3");
+            });
+
+            it("shows 0 words for an essay with nothing written", async () => {
+                const element = await mountWith(essayData([essay(1, {allowUpload: false})]));
+
+                expect(q(element, '[data-id="essay-word-count"]').textContent).toBe("Word count: 0");
+            });
+
+            it("updates while typing, ignoring the HTML markup", async () => {
+                const element = await mountWith(essayData([essay(1, {allowUpload: false})]));
+
+                typeEssay(element, 1, "<p>One <b>two</b></p><p>three four</p>");
+                await flushPromises();
+
+                expect(q(element, '[data-id="essay-word-count"]').textContent).toBe("Word count: 4");
+            });
+
+            it("is not shown while the essay is delivered as an upload", async () => {
+                const element = await mountWith(essayData([essay(1)]));
+                chooseDelivery(element, 1, "upload");
+                await flushPromises();
+
+                expect(q(element, '[data-id="essay-word-count"]')).toBeNull();
+            });
+        });
+
         describe("which controls show", () => {
             it("shows each essay's prompt", async () => {
                 const element = await mountWith(essayData([essay(1), essay(2)]));

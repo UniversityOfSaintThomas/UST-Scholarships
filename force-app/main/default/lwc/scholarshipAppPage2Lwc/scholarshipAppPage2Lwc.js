@@ -7,7 +7,7 @@ import attachEssayFile from "@salesforce/apex/ScholarshipAppPage2LwcController.a
 import deleteEssayFile from "@salesforce/apex/ScholarshipAppPage2LwcController.deleteEssayFile";
 import requestRecommendation from "@salesforce/apex/ScholarshipAppPage2LwcController.requestRecommendation";
 import submitApplication from "@salesforce/apex/ScholarshipAppPage2LwcController.submitApplication";
-import {countWords} from "./wordCount";
+import {countHtmlWords, countWords, reduceError} from "c/scholarshipAppLwcUtils";
 import {allowedExtensionsText, DELIVERY_INPUT, DELIVERY_OPTIONS, DELIVERY_UPLOAD, initialDelivery} from "./essayHelpers";
 import {canRequestRecommendation} from "./recommenderHelpers";
 import {errorsFromInvalidFields, validateForSubmit} from "./submitValidation";
@@ -101,6 +101,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
         return this.essays.map((essay) => ({
             ...essay,
             label: `Essay ${essay.essayNumber}`,
+            wordCountLabel: `Word count: ${countHtmlWords(essay.answerHtml)}`,
             // Only essays that allow uploads offer the choice; the others are always typed.
             showDeliveryChoice: essay.allowUpload,
             showUpload: essay.allowUpload && essay.delivery === DELIVERY_UPLOAD,
@@ -181,7 +182,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
             this.signature = data.signature || "";
             this.submitErrors = {};
         } catch (error) {
-            this.loadError = this.reduceError(error);
+            this.loadError = reduceError(error);
         } finally {
             // Keep the spinner up while the browser navigates away.
             this.isLoading = redirected;
@@ -259,7 +260,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
                 this.updateEssay(essayNumber, {uploadError: result.message});
             }
         } catch (error) {
-            this.updateEssay(essayNumber, {uploadError: this.reduceError(error)});
+            this.updateEssay(essayNumber, {uploadError: reduceError(error)});
         } finally {
             this.updateEssay(essayNumber, {isBusy: false});
         }
@@ -284,7 +285,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
                 this.updateEssay(essayNumber, {uploadError: result.message});
             }
         } catch (error) {
-            this.updateEssay(essayNumber, {uploadError: this.reduceError(error)});
+            this.updateEssay(essayNumber, {uploadError: reduceError(error)});
         } finally {
             this.updateEssay(essayNumber, {isBusy: false});
         }
@@ -343,7 +344,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
                 this.updateRecommender(recommenderNumber, {requestError: result.message});
             }
         } catch (error) {
-            this.updateRecommender(recommenderNumber, {requestError: this.reduceError(error)});
+            this.updateRecommender(recommenderNumber, {requestError: reduceError(error)});
         } finally {
             this.updateRecommender(recommenderNumber, {isBusy: false});
         }
@@ -449,7 +450,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
             this.submitErrors = errorsFromInvalidFields(result.invalidFields);
             this.saveError = result.message;
         } catch (error) {
-            this.saveError = this.reduceError(error);
+            this.saveError = reduceError(error);
         } finally {
             this.isSaving = navigating;
         }
@@ -486,7 +487,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
             }
             this.saveError = result.message;
         } catch (error) {
-            this.saveError = this.reduceError(error);
+            this.saveError = reduceError(error);
         } finally {
             this.isSaving = navigating;
         }
@@ -527,12 +528,5 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
             attributes: {name: pageName},
             state: carrySid && this.sid ? {sid: this.sid} : {}
         }, true);
-    }
-
-    reduceError(error) {
-        if (error && error.body && error.body.message) {
-            return error.body.message;
-        }
-        return (error && error.message) || "An unexpected error occurred. Please try again.";
     }
 }

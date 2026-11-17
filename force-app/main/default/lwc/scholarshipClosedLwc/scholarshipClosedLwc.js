@@ -1,6 +1,7 @@
 import {LightningElement, wire} from "lwc";
 import {CurrentPageReference} from "lightning/navigation";
 import getAccessStatus from "@salesforce/apex/ScholarshipLwcService.getAccessStatus";
+import {reduceError} from "c/scholarshipAppLwcUtils";
 
 // Values returned by ScholarshipLwcService.getAccessStatus()
 const STATUS_CLOSED = "CLOSED";
@@ -73,16 +74,9 @@ export default class ScholarshipClosedLwc extends LightningElement {
         try {
             this.access = await getAccessStatus({sid: this.sid});
         } catch (error) {
-            this.errorMessage = this.reduceError(error);
+            this.errorMessage = reduceError(error);
         } finally {
             this.isLoading = false;
         }
-    }
-
-    reduceError(error) {
-        if (error && error.body && error.body.message) {
-            return error.body.message;
-        }
-        return (error && error.message) || "An unexpected error occurred. Please try again.";
     }
 }
