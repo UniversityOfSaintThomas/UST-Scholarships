@@ -1,0 +1,25 @@
+<template>
+    <nav class="slds-col slds-size_1-of-1 slds-m-bottom_small" data-id="nav">
+        <h1 class="slds-text-heading_large">Scholarships</h1>
+        <ul class="nav-list" role="list">
+            <li>
+                <a href={scholarshipListUrl}
+                   data-id="nav-scholarship-list"
+                   data-page={scholarshipListPageName}
+                   onclick={handleNavClick}>Scholarship List</a>
+            </li>
+            <li>
+                <a href={admissionsHomeUrl}
+                   data-id="nav-admissions-home">Admissions Home</a>
+            </li>
+            <template lwc:if={isGuest}>
+                <li>
+                    <a href={loginUrl}
+                       data-id="nav-login"
+                       data-page={loginPageName}
+                       onclick={handleNavClick}>Login</a>
+                </li>
+            </template>
+        </ul>
+    </nav>
+</template>

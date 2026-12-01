@@ -1,4 +1,6 @@
 <template>
+    <c-scholarship-app-nav-lwc scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
+
     <template lwc:if={isLoading}>
         <div class="slds-is-relative slds-p-vertical_xx-large">
             <lightning-spinner alternative-text="Loading"
@@ -218,12 +220,16 @@
                                   onclick={handleSaveFinishLater}></lightning-button>
             </div>
             <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-p-top_medium">
-                <lightning-button variant="brand"
-                                  label="Save &amp; Submit"
-                                  data-id="save-submit"
-                                  disabled={isSaving}
-                                  onclick={handleSubmit}></lightning-button>
-                <p class="slds-text-body_small slds-p-top_x-small" data-id="submit-note">Save &amp; Submit will send any unsent recommendation requests.</p>
+                <div class="submit-tooltip-wrapper">
+                    <lightning-button variant="brand"
+                                      label="Save &amp; Submit"
+                                      data-id="save-submit"
+                                      disabled={isSaving}
+                                      onclick={handleSubmit}></lightning-button>
+                    <div class="slds-popover slds-popover_tooltip slds-nubbin_bottom-left submit-tooltip" role="tooltip">
+                        <div class="slds-popover__body" data-id="submit-note">Save &amp; Submit will send any unsent recommendation requests.</div>
+                    </div>
+                </div>
             </div>
         </div>
     </template>

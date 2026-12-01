@@ -4,9 +4,9 @@ import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getPageData from "@salesforce/apex/ScholarshipAppPage1LwcController.getPageData";
 import saveCriteria from "@salesforce/apex/ScholarshipAppPage1LwcController.saveCriteria";
 import {parseNumber, validateCriteria} from "./criteriaValidation";
-import {reduceError} from "c/scholarshipAppLwcUtils";
+import {reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 
-// Values returned by ScholarshipLwcService.getAccessStatus()
+// Values returned by ScholarshipAppLwcService.getAccessStatus()
 const STATUS_OPEN = "OPEN";
 const STATUS_COMPLETE = "COMPLETE";
 const STATUS_CLOSED = "CLOSED";
@@ -130,6 +130,7 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
                 return;
             }
             this.pageData = data;
+            setPageTitle(data.scholarshipName, "Page 1");
             this.confirmed = !!data.confirmedCriteria;
             this.gpa = this.toInputValue(data.declaredGpa);
             this.actSat = this.toInputValue(data.declaredActSat);

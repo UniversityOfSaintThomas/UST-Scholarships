@@ -1,5 +1,5 @@
 @IsTest
-private class ScholarshipLwcService_TEST {
+private class ScholarshipAppLwcService_TEST {
 
     private static final String NAME_OPEN = 'LWC Svc Open';
     private static final String NAME_CLOSED = 'LWC Svc Closed';
@@ -56,7 +56,7 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c expected = scholarshipByName(NAME_OPEN);
 
         Test.startTest();
-        Scholarship__c actual = ScholarshipLwcService.getScholarshipInfo(expected.Scholarship_ID__c);
+        Scholarship__c actual = ScholarshipAppLwcService.getScholarshipInfo(expected.Scholarship_ID__c);
         Test.stopTest();
 
         System.assertNotEquals(null, actual);
@@ -66,9 +66,9 @@ private class ScholarshipLwcService_TEST {
     @IsTest
     static void getScholarshipInfo_blankOrUnknownSid_returnsNull() {
         Test.startTest();
-        System.assertEquals(null, ScholarshipLwcService.getScholarshipInfo(null));
-        System.assertEquals(null, ScholarshipLwcService.getScholarshipInfo(''));
-        System.assertEquals(null, ScholarshipLwcService.getScholarshipInfo('Scholarship-9999999'));
+        System.assertEquals(null, ScholarshipAppLwcService.getScholarshipInfo(null));
+        System.assertEquals(null, ScholarshipAppLwcService.getScholarshipInfo(''));
+        System.assertEquals(null, ScholarshipAppLwcService.getScholarshipInfo('Scholarship-9999999'));
         Test.stopTest();
     }
 
@@ -79,10 +79,10 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c scholarship = scholarshipByName(NAME_OPEN);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, result.status);
         System.assertEquals(scholarship.Id, result.scholarshipRecordId);
         System.assertEquals(NAME_OPEN, result.scholarshipName);
         System.assertNotEquals(null, result.displayOpenDateTime);
@@ -95,10 +95,10 @@ private class ScholarshipLwcService_TEST {
         createApplicant(scholarship.Id, student().Id, false);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, result.status);
     }
 
     @IsTest
@@ -106,10 +106,10 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c scholarship = scholarshipByName(NAME_CLOSED);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_CLOSED, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_CLOSED, result.status);
         System.assertEquals(scholarship.Id, result.scholarshipRecordId);
         System.assertEquals(NAME_CLOSED, result.scholarshipName);
         assertCentralTimeDisplay(result.displayOpenDateTime);
@@ -121,10 +121,10 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c scholarship = scholarshipByName(NAME_NOT_YET_OPEN);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_YET_OPEN, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_YET_OPEN, result.status);
         System.assertEquals(scholarship.Id, result.scholarshipRecordId);
         System.assertEquals(NAME_NOT_YET_OPEN, result.scholarshipName);
         assertCentralTimeDisplay(result.displayOpenDateTime);
@@ -137,10 +137,10 @@ private class ScholarshipLwcService_TEST {
         createApplicant(scholarship.Id, student().Id, true);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, result.status);
     }
 
     @IsTest
@@ -149,10 +149,10 @@ private class ScholarshipLwcService_TEST {
         createApplicant(scholarship.Id, student().Id, true);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, result.status);
     }
 
     @IsTest
@@ -163,22 +163,22 @@ private class ScholarshipLwcService_TEST {
         createApplicant(scholarship.Id, other.Id, true);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, result.status);
     }
 
     @IsTest
     static void evaluateAccess_missingScholarship_isNotFound() {
         Test.startTest();
-        ScholarshipLwcService.AccessResult unknown = ScholarshipLwcService.evaluateAccess('Scholarship-9999999', student().Id);
-        ScholarshipLwcService.AccessResult blank = ScholarshipLwcService.evaluateAccess(null, student().Id);
+        ScholarshipAppLwcService.AccessResult unknown = ScholarshipAppLwcService.evaluateAccess('Scholarship-9999999', student().Id);
+        ScholarshipAppLwcService.AccessResult blank = ScholarshipAppLwcService.evaluateAccess(null, student().Id);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_FOUND, unknown.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_FOUND, unknown.status);
         System.assertEquals(null, unknown.scholarshipRecordId);
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_FOUND, blank.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_FOUND, blank.status);
     }
 
     @IsTest
@@ -187,10 +187,10 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c scholarship = scholarshipByName(NAME_OPEN);
 
         Test.startTest();
-        ScholarshipLwcService.AccessResult result = ScholarshipLwcService.getAccessStatus(scholarship.Scholarship_ID__c);
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.getAccessStatus(scholarship.Scholarship_ID__c);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, result.status);
     }
 
     // ---- getApplicantInfo ----
@@ -201,7 +201,7 @@ private class ScholarshipLwcService_TEST {
         Scholarship_Applicant__c created = createApplicant(scholarship.Id, student().Id, false);
 
         Test.startTest();
-        Scholarship_Applicant__c actual = ScholarshipLwcService.getApplicantForContact(scholarship.Id, student().Id);
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, student().Id);
         Test.stopTest();
 
         System.assertEquals(created.Id, actual.Id);
@@ -213,7 +213,7 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c scholarship = scholarshipByName(NAME_OPEN);
 
         Test.startTest();
-        Scholarship_Applicant__c actual = ScholarshipLwcService.getApplicantForContact(scholarship.Id, student().Id);
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, student().Id);
         Test.stopTest();
 
         System.assertNotEquals(null, actual);
@@ -223,7 +223,7 @@ private class ScholarshipLwcService_TEST {
     @IsTest
     static void getApplicantForContact_nullScholarship_returnsNull() {
         Test.startTest();
-        System.assertEquals(null, ScholarshipLwcService.getApplicantForContact(null, student().Id));
+        System.assertEquals(null, ScholarshipAppLwcService.getApplicantForContact(null, student().Id));
         Test.stopTest();
     }
 
@@ -233,7 +233,7 @@ private class ScholarshipLwcService_TEST {
         createApplicant(scholarship.Id, student().Id, false);
 
         Test.startTest();
-        Scholarship_Applicant__c actual = ScholarshipLwcService.getApplicantInfo(scholarship.Id);
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getApplicantInfo(scholarship.Id);
         Test.stopTest();
 
         // The running user has no Contact, so another contact's applicant record must not be returned.
@@ -250,10 +250,10 @@ private class ScholarshipLwcService_TEST {
         Scholarship__c notYetOpen = scholarshipByName(NAME_NOT_YET_OPEN);
 
         Test.startTest();
-        System.assertEquals(true, ScholarshipLwcService.isScholarshipOpen(ScholarshipLwcService.getScholarshipInfo(open.Scholarship_ID__c)));
-        System.assertEquals(false, ScholarshipLwcService.isScholarshipOpen(ScholarshipLwcService.getScholarshipInfo(closed.Scholarship_ID__c)));
-        System.assertEquals(false, ScholarshipLwcService.isScholarshipOpen(ScholarshipLwcService.getScholarshipInfo(notYetOpen.Scholarship_ID__c)));
-        System.assertEquals(false, ScholarshipLwcService.isScholarshipOpen(null));
+        System.assertEquals(true, ScholarshipAppLwcService.isScholarshipOpen(ScholarshipAppLwcService.getScholarshipInfo(open.Scholarship_ID__c)));
+        System.assertEquals(false, ScholarshipAppLwcService.isScholarshipOpen(ScholarshipAppLwcService.getScholarshipInfo(closed.Scholarship_ID__c)));
+        System.assertEquals(false, ScholarshipAppLwcService.isScholarshipOpen(ScholarshipAppLwcService.getScholarshipInfo(notYetOpen.Scholarship_ID__c)));
+        System.assertEquals(false, ScholarshipAppLwcService.isScholarshipOpen(null));
         Test.stopTest();
     }
 }

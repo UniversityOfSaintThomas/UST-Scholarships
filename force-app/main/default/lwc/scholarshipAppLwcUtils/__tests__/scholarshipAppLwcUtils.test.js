@@ -1,4 +1,33 @@
-import {countHtmlWords, countWords, hasText, reduceError} from "../scholarshipAppLwcUtils";
+import {countHtmlWords, countWords, hasText, reduceError, setPageTitle} from "../scholarshipAppLwcUtils";
+
+describe("setPageTitle", () => {
+    beforeEach(() => {
+        document.title = "Default title";
+    });
+
+    it("sets the title from the scholarship name and page label", () => {
+        setPageTitle("Spring Grant", "Page 1");
+        expect(document.title).toBe("Spring Grant - Page 1 | Scholarships at St. Thomas");
+    });
+
+    it("leaves out whichever part is blank", () => {
+        setPageTitle("Spring Grant");
+        expect(document.title).toBe("Spring Grant | Scholarships at St. Thomas");
+        setPageTitle("Spring Grant", "");
+        expect(document.title).toBe("Spring Grant | Scholarships at St. Thomas");
+        setPageTitle("", "Closed");
+        expect(document.title).toBe("Closed | Scholarships at St. Thomas");
+        setPageTitle(null, "Closed");
+        expect(document.title).toBe("Closed | Scholarships at St. Thomas");
+    });
+
+    it("keeps the current title when both the name and the label are blank", () => {
+        setPageTitle("", "");
+        setPageTitle(null);
+        setPageTitle(undefined, undefined);
+        expect(document.title).toBe("Default title");
+    });
+});
 
 describe("hasText", () => {
     it("is false for empty text and editor leftovers", () => {

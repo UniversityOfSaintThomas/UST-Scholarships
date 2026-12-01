@@ -41,6 +41,16 @@ public with sharing class ScholarshipApplicationPage1Controller {
         }
     }
 
+    public PageReference redirectToExperience() {
+        PageReference ref = new PageReference('/Admissions/s/scholarshipapplicationpagelwc1');
+        String sid = ApexPages.currentPage().getParameters().get('sid');
+        if (String.isNotBlank(sid)) {
+            ref.getParameters().put('sid', sid);
+        }
+        ref.setRedirect(true);
+        return ref;
+    }
+
     public PageReference sanityCheck() {
         return ScholarshipSharedUtilities.checkScholarshipAccess();
     }

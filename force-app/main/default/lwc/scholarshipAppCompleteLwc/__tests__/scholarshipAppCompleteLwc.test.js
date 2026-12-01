@@ -3,16 +3,22 @@ import ScholarshipAppCompleteLwc from "c/scholarshipAppCompleteLwc";
 import {CurrentPageReference} from "lightning/navigation";
 import getPageData from "@salesforce/apex/ScholarshipAppCompleteLwcController.getPageData";
 
-// Replace the navigation stub with one that records Navigate calls.
+// Replace the navigation stub with one that records Navigate calls. GenerateUrl serves the shared nav component.
 jest.mock("lightning/navigation", () => {
     const Navigate = Symbol("Navigate");
+    const GenerateUrl = Symbol("GenerateUrl");
     const mockNavigate = jest.fn();
     const NavigationMixin = (Base) => class extends Base {
         [Navigate](...args) {
             mockNavigate(...args);
         }
+
+        [GenerateUrl]() {
+            return Promise.resolve("#");
+        }
     };
     NavigationMixin.Navigate = Navigate;
+    NavigationMixin.GenerateUrl = GenerateUrl;
     const {createTestWireAdapter} = require("@salesforce/wire-service-jest-util");
     return {
         NavigationMixin,
@@ -65,6 +71,16 @@ describe("c-scholarship-app-complete-lwc", () => {
             document.body.removeChild(document.body.firstChild);
         }
         jest.clearAllMocks();
+    });
+
+    describe("top navigation", () => {
+        it("shows the shared navigation, with the configured home page as the scholarship list", async () => {
+            const element = await mountWith(completeData());
+
+            const nav = q(element, "c-scholarship-app-nav-lwc");
+            expect(nav).not.toBeNull();
+            expect(nav.scholarshipListPageName).toBe("Scholarship_Home_Lwc__c");
+        });
     });
 
     describe("the confirmation", () => {

@@ -1,0 +1,22 @@
+/* Tooltip on the Save & Submit button. The text stays in the page (only faded out), so screen readers still read it. */
+.submit-tooltip-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.submit-tooltip {
+    position: absolute;
+    bottom: calc(100% + 0.75rem);
+    left: 0;
+    width: max-content;
+    max-width: 20rem;
+    z-index: 9000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease-in;
+}
+
+.submit-tooltip-wrapper:hover .submit-tooltip,
+.submit-tooltip-wrapper:focus-within .submit-tooltip {
+    opacity: 1;
+}

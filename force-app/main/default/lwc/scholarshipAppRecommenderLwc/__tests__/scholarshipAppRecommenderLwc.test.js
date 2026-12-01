@@ -1,11 +1,11 @@
 import {createElement} from "lwc";
-import ScholarshipRecommenderLwc from "c/scholarshipRecommenderLwc";
+import ScholarshipAppRecommenderLwc from "c/scholarshipAppRecommenderLwc";
 import {CurrentPageReference} from "lightning/navigation";
-import getRecommendationRequest from "@salesforce/apex/ScholarshipRecommenderLwcController.getRecommendationRequest";
-import submitRecommendation from "@salesforce/apex/ScholarshipRecommenderLwcController.submitRecommendation";
+import getRecommendationRequest from "@salesforce/apex/ScholarshipAppRecommenderLwcController.getRecommendationRequest";
+import submitRecommendation from "@salesforce/apex/ScholarshipAppRecommenderLwcController.submitRecommendation";
 
-jest.mock("@salesforce/apex/ScholarshipRecommenderLwcController.getRecommendationRequest", () => ({default: jest.fn()}), {virtual: true});
-jest.mock("@salesforce/apex/ScholarshipRecommenderLwcController.submitRecommendation", () => ({default: jest.fn()}), {virtual: true});
+jest.mock("@salesforce/apex/ScholarshipAppRecommenderLwcController.getRecommendationRequest", () => ({default: jest.fn()}), {virtual: true});
+jest.mock("@salesforce/apex/ScholarshipAppRecommenderLwcController.submitRecommendation", () => ({default: jest.fn()}), {virtual: true});
 
 const REC_ID = "a1Ehs000000EHgyEAG1";
 
@@ -25,7 +25,7 @@ const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function mountWith(data, state = {recId: REC_ID}) {
     getRecommendationRequest.mockResolvedValue(data);
-    const element = createElement("c-scholarship-recommender-lwc", {is: ScholarshipRecommenderLwc});
+    const element = createElement("c-scholarship-app-recommender-lwc", {is: ScholarshipAppRecommenderLwc});
     document.body.appendChild(element);
     CurrentPageReference.emit({state});
     await flushPromises();
@@ -44,7 +44,7 @@ async function clickSubmit(element) {
     await flushPromises();
 }
 
-describe("c-scholarship-recommender-lwc", () => {
+describe("c-scholarship-app-recommender-lwc", () => {
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -128,7 +128,7 @@ describe("c-scholarship-recommender-lwc", () => {
 
         it("shows an error when loading fails", async () => {
             getRecommendationRequest.mockRejectedValue({body: {message: "Boom"}});
-            const element = createElement("c-scholarship-recommender-lwc", {is: ScholarshipRecommenderLwc});
+            const element = createElement("c-scholarship-app-recommender-lwc", {is: ScholarshipAppRecommenderLwc});
             document.body.appendChild(element);
             CurrentPageReference.emit({state: {recId: REC_ID}});
             await flushPromises();

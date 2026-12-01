@@ -1,4 +1,6 @@
 <template>
+    <c-scholarship-app-nav-lwc scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
+
     <template lwc:if={isLoading}>
         <div class="slds-is-relative slds-p-vertical_xx-large">
             <lightning-spinner alternative-text="Loading"
@@ -39,14 +41,14 @@
             </div>
 
             <template lwc:if={hasDescription}>
-                <div class="slds-col slds-size_1-of-1 slds-p-vertical_x-small" data-id="description">
+                <div class="slds-col slds-size_1-of-1 slds-p-vertical_x-small rich-text-flush-lists" data-id="description">
                     <h2 class="slds-text-heading_medium">Description</h2>
                     <lightning-formatted-rich-text value={pageData.description}></lightning-formatted-rich-text>
                 </div>
             </template>
 
             <template lwc:if={hasCriteria}>
-                <div class="slds-col slds-size_1-of-1 slds-p-vertical_x-small" data-id="criteria">
+                <div class="slds-col slds-size_1-of-1 slds-p-vertical_x-small rich-text-flush-lists" data-id="criteria">
                     <h2 class="slds-text-heading_medium">Eligibility</h2>
                     <lightning-formatted-rich-text value={pageData.criteriaStatement}></lightning-formatted-rich-text>
                 </div>

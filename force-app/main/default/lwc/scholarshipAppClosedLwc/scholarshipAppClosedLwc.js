@@ -1,9 +1,9 @@
 import {LightningElement, wire} from "lwc";
 import {CurrentPageReference} from "lightning/navigation";
-import getAccessStatus from "@salesforce/apex/ScholarshipLwcService.getAccessStatus";
-import {reduceError} from "c/scholarshipAppLwcUtils";
+import getAccessStatus from "@salesforce/apex/ScholarshipAppLwcService.getAccessStatus";
+import {reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 
-// Values returned by ScholarshipLwcService.getAccessStatus()
+// Values returned by ScholarshipAppLwcService.getAccessStatus()
 const STATUS_CLOSED = "CLOSED";
 const STATUS_NOT_YET_OPEN = "NOT_YET_OPEN";
 
@@ -12,7 +12,7 @@ const STATUS_NOT_YET_OPEN = "NOT_YET_OPEN";
  * The page only explains why the scholarship is unavailable; it never redirects. Anything that is not
  * clearly "closed" or "not yet open" gets the generic "currently closed" message, as in the VF page.
  */
-export default class ScholarshipClosedLwc extends LightningElement {
+export default class ScholarshipAppClosedLwc extends LightningElement {
 
     sid;
     access;
@@ -67,12 +67,14 @@ export default class ScholarshipClosedLwc extends LightningElement {
             // No scholarship to describe: show the generic message instead of an error.
             this.access = {};
             this.isLoading = false;
+            setPageTitle("", "Closed");
             return;
         }
 
         this.isLoading = true;
         try {
             this.access = await getAccessStatus({sid: this.sid});
+            setPageTitle(this.scholarshipName, "Closed");
         } catch (error) {
             this.errorMessage = reduceError(error);
         } finally {

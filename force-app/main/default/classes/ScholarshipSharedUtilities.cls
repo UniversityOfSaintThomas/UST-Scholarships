@@ -79,6 +79,7 @@ public without sharing class ScholarshipSharedUtilities {
             List<Scholarship__c> ScholarshipInfos = [
                     SELECT Close_Date__c, Completion_Statement__c, Criteria_Statement__c, Description__c, Essay_1_Text__c, Essay_2_Text__c,
                             Id, Name, Open_Date__c, OwnerId, Question_1_Text__c, Question_2_Text__c, Question_3_Text__c, Question_4_Text__c,
+                            Question_5_Text__c, Question_6_Text__c, Question_7_Text__c, Question_8_Text__c,
                             Recommender2_Auto_Send__c, Recommender2_Description__c, Recommender2_Question__c, Recommender2__c, Recommender_Auto_Send__c,
                             Recommender_Description__c, Recommender_Question__c, Recommender__c, Scholarship_ID__c, Short_Description__c,
                             Review_Award_Process_Description__c, Self_Report_ACT_GPA_Criteria__c, Essay_1_Allow_Upload__c, Essay_2_Allow_Upload__c,
@@ -103,8 +104,9 @@ public without sharing class ScholarshipSharedUtilities {
         if (!String.isEmpty(scholarshipId)) {
             List<Scholarship_Applicant__c> ScholarshipApplicants = [
                     SELECT Confirmed_Criteria__c, Declared_ACT_SAT__c, Declared_GPA__c, Essay_1_Answer__c, Essay_1_Uploaded__c, Essay_2_Answer__c,
-                            Essay_2_Uploaded__c, Id, Name, Question_1_Answer__c, Question_2_Answer__c, Question_3_Answer__c,
-                            Question_4_Answer__c, Recommendation2__c, Recommendation__c, Recommender2_Email__c, Recommender2_Name__c,
+                            Essay_2_Uploaded__c, Id, Name, Question_1_Answer__c, Question_2_Answer__c, Question_3_Answer__c, Question_4_Answer__c,
+                            Question_5_Answer__c, Question_6_Answer__c, Question_7_Answer__c, Question_8_Answer__c,
+                            Recommendation2__c, Recommendation__c, Recommender2_Email__c, Recommender2_Name__c,
                             Recommender_Email__c, Recommender_Name__c, Scholarship_Complete__c, Scholarship__c, Signature__c, Scholarship_Status__c,
                             Essay_1_Uploaded_Orig_Filename__c, Essay_2_Uploaded_Orig_Filename__c, Scholarship_Date_Started__c, Scholarship_Date_Submitted__c,
                             Recommendation2_Request_Date__c, Recommendation_Request_Date__c, Contact__c, Recommendation_Link__c, Recommendation_Link_2__c,

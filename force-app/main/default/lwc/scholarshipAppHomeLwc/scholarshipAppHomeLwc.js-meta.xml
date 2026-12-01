@@ -10,8 +10,6 @@
     </targets>
     <targetConfigs>
         <targetConfig targets="lightningCommunity__Default">
-            <property name="admissionsHomePageName" type="String" default="Home" label="Admissions Home page API name"
-                      description="Experience Builder page API name the Admissions Home link opens."/>
             <property name="admissionsHomeLabel" type="String" default="Admissions Home" label="Admissions Home link text"/>
         </targetConfig>
     </targetConfigs>

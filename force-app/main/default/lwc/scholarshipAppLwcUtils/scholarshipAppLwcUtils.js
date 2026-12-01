@@ -65,3 +65,21 @@ export function reduceError(error) {
     }
     return (error && error.message) || "An unexpected error occurred. Please try again.";
 }
+
+const PAGE_TITLE_SUFFIX = "Scholarships at St. Thomas";
+
+/**
+ * Sets the browser tab title, for example "Spring Grant - Page 1 | Scholarships at St. Thomas". Blank parts are left
+ * out, so a missing name gives "Closed | Scholarships at St. Thomas". Does nothing when both are blank, so the page's
+ * default title (set in Experience Builder) stays.
+ *
+ * @param {string} scholarshipName The name of the scholarship, or blank.
+ * @param {string} [pageLabel] Label for the page, such as "Page 1", or blank.
+ */
+export function setPageTitle(scholarshipName, pageLabel) {
+    const parts = [scholarshipName, pageLabel].filter(Boolean);
+    if (parts.length === 0) {
+        return;
+    }
+    document.title = `${parts.join(" - ")} | ${PAGE_TITLE_SUFFIX}`;
+}

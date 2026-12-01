@@ -2,7 +2,7 @@
  * Apex controller for the scholarshipAppPage2Lwc component (Page 2 of the scholarship application).
  *
  * LWC counterpart of ScholarshipApplicationPage2Controller, currently covering the application questions
- * (Question_1..4), the essays (Essay_1..2, typed or uploaded) and the recommender requests (Recommender 1..2).
+ * (Question_1..8), the essays (Essay_1..2, typed or uploaded) and the recommender requests (Recommender 1..2).
  * Save & Submit validates the whole application, sends any recommender requests still pending, marks the
  * application complete and sends the confirmation email.
  *
@@ -29,7 +29,7 @@ public with sharing class ScholarshipAppPage2LwcController {
     @TestVisible private static final Integer MAX_ESSAY_LENGTH = 131072;
     // Essay_N_Uploaded_Orig_Filename__c is a 200 character text field.
     @TestVisible private static final Integer MAX_FILENAME_LENGTH = 200;
-    private static final Integer QUESTION_COUNT = 4;
+    private static final Integer QUESTION_COUNT = 8;
     private static final Integer ESSAY_COUNT = 2;
     private static final Integer RECOMMENDER_COUNT = 2;
     // Recommender_Name__c and Recommender2_Name__c are 80 character text fields.
@@ -134,13 +134,13 @@ public with sharing class ScholarshipAppPage2LwcController {
      */
     @AuraEnabled(cacheable=false)
     public static PageData getPageData(String sid) {
-        return buildPageData(sid, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return buildPageData(sid, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     /**
      * Mirrors SaveFinishLater() in the VF controller for the question answers, the typed essays and the
      * recommenders' names and emails: saves what the applicant entered so far without requiring any answer.
-     * The parameters are maps of number to text: "1".."4" for questions, "1".."2" for essays, and keys such as
+     * The parameters are maps of number to text: "1".."8" for questions, "1".."2" for essays, and keys such as
      * "name1" and "email2" for recommenders. Plain maps are used because a custom Apex class passed from the
      * component arrived with empty fields when the answers were sent that way.
      * Essays are only included for the essays whose text editor the applicant is using, so a typed answer is
@@ -148,7 +148,7 @@ public with sharing class ScholarshipAppPage2LwcController {
      * sent are locked and their values are ignored.
      *
      * @param sid The scholarship id from the "sid" URL parameter.
-     * @param answers Question number ("1".."4") mapped to the answer text.
+     * @param answers Question number ("1".."8") mapped to the answer text.
      * @param essayAnswers Essay number ("1".."2") mapped to the essay HTML, only for essays being typed.
      * @param recommenders "name1", "email1", "name2" and "email2" mapped to the recommender's name or email.
      * @param signature The applicant's initials, or null to leave them as they are. Ignored when the scholarship
@@ -158,7 +158,7 @@ public with sharing class ScholarshipAppPage2LwcController {
     @AuraEnabled(cacheable=false)
     public static SaveResult saveAnswers(String sid, Map<String, String> answers, Map<String, String> essayAnswers,
             Map<String, String> recommenders, String signature) {
-        return saveAnswersForContact(sid, answers, essayAnswers, recommenders, signature, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return saveAnswersForContact(sid, answers, essayAnswers, recommenders, signature, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     /**
@@ -172,7 +172,7 @@ public with sharing class ScholarshipAppPage2LwcController {
      * submitted and submitEmailFailed is true.
      *
      * @param sid The scholarship id from the "sid" URL parameter.
-     * @param answers Question number ("1".."4") mapped to the answer text.
+     * @param answers Question number ("1".."8") mapped to the answer text.
      * @param essayAnswers Essay number ("1".."2") mapped to the essay HTML, only for essays being typed.
      * @param recommenders "name1", "email1", "name2" and "email2" mapped to the recommender's name or email.
      * @param signature The applicant's initials.
@@ -181,7 +181,7 @@ public with sharing class ScholarshipAppPage2LwcController {
     @AuraEnabled(cacheable=false)
     public static SaveResult submitApplication(String sid, Map<String, String> answers, Map<String, String> essayAnswers,
             Map<String, String> recommenders, String signature) {
-        return submitApplicationForContact(sid, answers, essayAnswers, recommenders, signature, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return submitApplicationForContact(sid, answers, essayAnswers, recommenders, signature, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     /**
@@ -196,7 +196,7 @@ public with sharing class ScholarshipAppPage2LwcController {
      */
     @AuraEnabled(cacheable=false)
     public static SaveResult attachEssayFile(String sid, Integer essayNumber, String contentDocumentId) {
-        return attachEssayFileForContact(sid, essayNumber, contentDocumentId, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return attachEssayFileForContact(sid, essayNumber, contentDocumentId, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     /**
@@ -209,7 +209,7 @@ public with sharing class ScholarshipAppPage2LwcController {
      */
     @AuraEnabled(cacheable=false)
     public static SaveResult deleteEssayFile(String sid, Integer essayNumber) {
-        return deleteEssayFileForContact(sid, essayNumber, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return deleteEssayFileForContact(sid, essayNumber, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     /**
@@ -227,24 +227,24 @@ public with sharing class ScholarshipAppPage2LwcController {
      */
     @AuraEnabled(cacheable=false)
     public static SaveResult requestRecommendation(String sid, Integer recommenderNumber, String name, String email) {
-        return requestRecommendationForContact(sid, recommenderNumber, name, email, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return requestRecommendationForContact(sid, recommenderNumber, name, email, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     @TestVisible
-    private static PageData buildPageData(String sid, Id contactId, ScholarshipLwcService.AccessResult access) {
+    private static PageData buildPageData(String sid, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         PageData data = new PageData();
         data.status = access.status;
 
-        Scholarship__c scholarship = ScholarshipLwcService.getScholarshipInfo(sid);
+        Scholarship__c scholarship = ScholarshipAppLwcService.getScholarshipInfo(sid);
         if (scholarship == null) {
-            data.status = ScholarshipLwcService.STATUS_NOT_FOUND;
+            data.status = ScholarshipAppLwcService.STATUS_NOT_FOUND;
             return data;
         }
 
         data.scholarshipName = scholarship.Name;
 
         // Nothing else is needed when the LWC is going to redirect.
-        if (access.status != ScholarshipLwcService.STATUS_OPEN) {
+        if (access.status != ScholarshipAppLwcService.STATUS_OPEN) {
             return data;
         }
 
@@ -306,7 +306,7 @@ public with sharing class ScholarshipAppPage2LwcController {
 
     @TestVisible
     private static SaveResult saveAnswersForContact(String sid, Map<String, String> answers, Map<String, String> essayAnswers,
-            Map<String, String> recommenders, String signature, Id contactId, ScholarshipLwcService.AccessResult access) {
+            Map<String, String> recommenders, String signature, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         SaveResult result = new SaveResult();
         RequestContext context = openContext(sid, contactId, access, result);
         if (context == null) {
@@ -415,7 +415,7 @@ public with sharing class ScholarshipAppPage2LwcController {
 
     @TestVisible
     private static SaveResult attachEssayFileForContact(String sid, Integer essayNumber, String contentDocumentId, Id contactId,
-            ScholarshipLwcService.AccessResult access) {
+            ScholarshipAppLwcService.AccessResult access) {
         SaveResult result = new SaveResult();
         RequestContext context = openContext(sid, contactId, access, result);
         if (context == null) {
@@ -485,7 +485,7 @@ public with sharing class ScholarshipAppPage2LwcController {
 
     @TestVisible
     private static SaveResult deleteEssayFileForContact(String sid, Integer essayNumber, Id contactId,
-            ScholarshipLwcService.AccessResult access) {
+            ScholarshipAppLwcService.AccessResult access) {
         SaveResult result = new SaveResult();
         RequestContext context = openContext(sid, contactId, access, result);
         if (context == null) {
@@ -556,7 +556,7 @@ public with sharing class ScholarshipAppPage2LwcController {
 
     @TestVisible
     private static SaveResult requestRecommendationForContact(String sid, Integer recommenderNumber, String name, String email,
-            Id contactId, ScholarshipLwcService.AccessResult access) {
+            Id contactId, ScholarshipAppLwcService.AccessResult access) {
         SaveResult result = new SaveResult();
         RequestContext context = openContext(sid, contactId, access, result);
         if (context == null) {
@@ -615,7 +615,7 @@ public with sharing class ScholarshipAppPage2LwcController {
 
     @TestVisible
     private static SaveResult submitApplicationForContact(String sid, Map<String, String> answers, Map<String, String> essayAnswers,
-            Map<String, String> recommenders, String signature, Id contactId, ScholarshipLwcService.AccessResult access) {
+            Map<String, String> recommenders, String signature, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         // Save first, exactly as Save & Finish Later does, so the applicant's work is kept even if the application is incomplete.
         SaveResult result = saveAnswersForContact(sid, answers, essayAnswers, recommenders, signature, contactId, access);
         if (!result.success) {
@@ -749,7 +749,7 @@ public with sharing class ScholarshipAppPage2LwcController {
             return outcome;
         }
 
-        ScholarshipSharedUtilities.emailUtilities emailBuilder = new ScholarshipSharedUtilities.emailUtilities();
+        ScholarshipAppLwcService.EmailUtilities emailBuilder = new ScholarshipAppLwcService.EmailUtilities();
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         try {
             emailsToSend.add(emailBuilder.createEmail(templateId, fromAddressId, context.applicant.Id, context.applicant.Contact__c, recommenderEmail));
@@ -797,7 +797,7 @@ public with sharing class ScholarshipAppPage2LwcController {
             return false;
         }
         try {
-            ScholarshipSharedUtilities.emailUtilities emailBuilder = new ScholarshipSharedUtilities.emailUtilities();
+            ScholarshipAppLwcService.EmailUtilities emailBuilder = new ScholarshipAppLwcService.EmailUtilities();
             emailBuilder.sendCreatedEmails(new List<Messaging.SingleEmailMessage>{
                     emailBuilder.createEmail(templateId, fromAddressId, context.applicant.Id, context.applicant.Contact__c, toAddress)
             });
@@ -828,16 +828,16 @@ public with sharing class ScholarshipAppPage2LwcController {
      * @param result Filled in with the status and a message when the request is refused.
      * @return The scholarship and the confirmed applicant, or null when the request is refused.
      */
-    private static RequestContext openContext(String sid, Id contactId, ScholarshipLwcService.AccessResult access, SaveResult result) {
-        Scholarship__c scholarship = ScholarshipLwcService.getScholarshipInfo(sid);
+    private static RequestContext openContext(String sid, Id contactId, ScholarshipAppLwcService.AccessResult access, SaveResult result) {
+        Scholarship__c scholarship = ScholarshipAppLwcService.getScholarshipInfo(sid);
         if (scholarship == null) {
-            result.status = ScholarshipLwcService.STATUS_NOT_FOUND;
+            result.status = ScholarshipAppLwcService.STATUS_NOT_FOUND;
             result.message = 'Scholarship not found.';
             return null;
         }
 
         result.status = access.status;
-        if (access.status != ScholarshipLwcService.STATUS_OPEN) {
+        if (access.status != ScholarshipAppLwcService.STATUS_OPEN) {
             result.message = 'This scholarship is not currently available for editing.';
             return null;
         }
@@ -867,7 +867,7 @@ public with sharing class ScholarshipAppPage2LwcController {
         if (contactId == null) {
             return null;
         }
-        Scholarship_Applicant__c applicant = ScholarshipSharedUtilities.getApplicantInfo(scholarship.Id, contactId);
+        Scholarship_Applicant__c applicant = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
         if (applicant == null || applicant.Id == null || applicant.Confirmed_Criteria__c != true) {
             return null;
         }

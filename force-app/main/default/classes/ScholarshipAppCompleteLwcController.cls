@@ -4,7 +4,7 @@
  *
  * LWC counterpart of ScholarshipApplicationCompleteController. It never reads ApexPages, cookies or
  * PageReference: the scholarship id (the "sid" URL parameter) is passed in explicitly and the applicant is always
- * derived on the server from the running user. That matters here because ScholarshipSharedUtilities.emailUtilities
+ * derived on the server from the running user. That matters here because ScholarshipAppLwcService.EmailUtilities
  * reads Tasks and EmailMessages without sharing, so it must only ever be given the running user's own applicant.
  *
  * Unlike the VF page, which showed the confirmation to anyone who opened it, the details are only returned for
@@ -20,7 +20,7 @@ public with sharing class ScholarshipAppCompleteLwcController {
         @AuraEnabled public String email;
         // When the request email was sent, as MM/dd/yyyy in Central Time.
         @AuraEnabled public String requestedOn;
-        // "Opened" or "Unopened", from ScholarshipSharedUtilities.emailUtilities.emailStatus().
+        // "Opened" or "Unopened", from ScholarshipAppLwcService.EmailUtilities.emailStatus().
         @AuraEnabled public String status;
     }
 
@@ -41,36 +41,36 @@ public with sharing class ScholarshipAppCompleteLwcController {
      */
     @AuraEnabled(cacheable=false)
     public static PageData getPageData(String sid) {
-        return buildPageData(sid, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return buildPageData(sid, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     @TestVisible
-    private static PageData buildPageData(String sid, Id contactId, ScholarshipLwcService.AccessResult access) {
+    private static PageData buildPageData(String sid, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         PageData data = new PageData();
         data.status = access.status;
 
-        Scholarship__c scholarship = ScholarshipLwcService.getScholarshipInfo(sid);
+        Scholarship__c scholarship = ScholarshipAppLwcService.getScholarshipInfo(sid);
         if (scholarship == null) {
-            data.status = ScholarshipLwcService.STATUS_NOT_FOUND;
+            data.status = ScholarshipAppLwcService.STATUS_NOT_FOUND;
             return data;
         }
 
         data.scholarshipName = scholarship.Name;
 
         // Only a submitted application gets the details; the LWC redirects for every other status.
-        if (access.status != ScholarshipLwcService.STATUS_COMPLETE) {
+        if (access.status != ScholarshipAppLwcService.STATUS_COMPLETE) {
             return data;
         }
 
-        Scholarship_Applicant__c applicant = contactId == null ? null : ScholarshipSharedUtilities.getApplicantInfo(scholarship.Id, contactId);
+        Scholarship_Applicant__c applicant = contactId == null ? null : ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
         if (applicant == null || applicant.Id == null || applicant.Scholarship_Complete__c != true) {
-            data.status = ScholarshipLwcService.STATUS_OPEN;
+            data.status = ScholarshipAppLwcService.STATUS_OPEN;
             return data;
         }
 
         data.reviewAwardProcessDescriptionHtml = scholarship.Review_Award_Process_Description__c;
 
-        ScholarshipSharedUtilities.emailUtilities emailChecker = new ScholarshipSharedUtilities.emailUtilities();
+        ScholarshipAppLwcService.EmailUtilities emailChecker = new ScholarshipAppLwcService.EmailUtilities();
         for (Integer n = 1; n <= 2; n++) {
             String suffix = n == 2 ? '2' : '';
             Datetime requestedOn = (Datetime) applicant.get('Recommendation' + suffix + '_Request_Date__c');

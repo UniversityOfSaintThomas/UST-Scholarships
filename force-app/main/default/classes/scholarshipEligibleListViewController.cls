@@ -11,7 +11,7 @@ public with sharing class scholarshipEligibleListViewController {
      */
     @TestVisible
     private static Id resolveContactId(String suppliedContactId) {
-        Id activeContactId = ScholarshipSharedUtilities.getActiveContactId();
+        Id activeContactId = ScholarshipAppLwcService.getActiveContactId();
         if (activeContactId != null) {
             return activeContactId;
         }
@@ -103,7 +103,7 @@ public with sharing class scholarshipEligibleListViewController {
         for (Application__c app : apps) {
 
             for (Scholarship__c scholarship : openScholarships) {
-                if (ScholarshipSharedUtilities.isScholarshipOpen(scholarship)) {
+                if (ScholarshipAppLwcService.isScholarshipOpen(scholarship)) {
                     List<Boolean> eligibleScholarshipCheck = new List<Boolean>();
                     eligibleScholarshipCheck.add(filterScholarships(scholarship.Application_Controls__c, app.Application_Control__r.URL_Parameter__c));
                     eligibleScholarshipCheck.add(filterScholarships(scholarship.Citizenship_s__c, app.Citizenship__c));

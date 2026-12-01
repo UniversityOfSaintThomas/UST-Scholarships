@@ -1,10 +1,10 @@
 import {LightningElement, wire} from "lwc";
 import {CurrentPageReference} from "lightning/navigation";
-import getRecommendationRequest from "@salesforce/apex/ScholarshipRecommenderLwcController.getRecommendationRequest";
-import submitRecommendation from "@salesforce/apex/ScholarshipRecommenderLwcController.submitRecommendation";
+import getRecommendationRequest from "@salesforce/apex/ScholarshipAppRecommenderLwcController.getRecommendationRequest";
+import submitRecommendation from "@salesforce/apex/ScholarshipAppRecommenderLwcController.submitRecommendation";
 import {countHtmlWords, hasText, reduceError} from "c/scholarshipAppLwcUtils";
 
-// Values returned by ScholarshipRecommenderLwcController.
+// Values returned by ScholarshipAppRecommenderLwcController.
 const STATUS_READY = "READY";
 const STATUS_RECEIVED = "RECEIVED";
 
@@ -14,7 +14,7 @@ const STATUS_RECEIVED = "RECEIVED";
  * and do. This component never sends who the recommender is or which applicant to update, only the link's value
  * and the text.
  */
-export default class ScholarshipRecommenderLwc extends LightningElement {
+export default class ScholarshipAppRecommenderLwc extends LightningElement {
 
     recId;
     request;

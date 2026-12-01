@@ -7,12 +7,12 @@ import attachEssayFile from "@salesforce/apex/ScholarshipAppPage2LwcController.a
 import deleteEssayFile from "@salesforce/apex/ScholarshipAppPage2LwcController.deleteEssayFile";
 import requestRecommendation from "@salesforce/apex/ScholarshipAppPage2LwcController.requestRecommendation";
 import submitApplication from "@salesforce/apex/ScholarshipAppPage2LwcController.submitApplication";
-import {countHtmlWords, countWords, reduceError} from "c/scholarshipAppLwcUtils";
+import {countHtmlWords, countWords, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 import {allowedExtensionsText, DELIVERY_INPUT, DELIVERY_OPTIONS, DELIVERY_UPLOAD, initialDelivery} from "./essayHelpers";
 import {canRequestRecommendation} from "./recommenderHelpers";
 import {errorsFromInvalidFields, validateForSubmit} from "./submitValidation";
 
-// Values returned by ScholarshipLwcService.getAccessStatus() plus the Page 2 specific CRITERIA_REQUIRED.
+// Values returned by ScholarshipAppLwcService.getAccessStatus() plus the Page 2 specific CRITERIA_REQUIRED.
 const STATUS_OPEN = "OPEN";
 const STATUS_COMPLETE = "COMPLETE";
 const STATUS_CLOSED = "CLOSED";
@@ -162,6 +162,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
                 return;
             }
             this.pageData = data;
+            setPageTitle(data.scholarshipName, "Page 2");
             this.questions = (data.questions || []).map((question) => ({...question}));
             this.applicantId = data.applicantId;
             this.allowedExtensions = data.allowedFileExtensions || [];

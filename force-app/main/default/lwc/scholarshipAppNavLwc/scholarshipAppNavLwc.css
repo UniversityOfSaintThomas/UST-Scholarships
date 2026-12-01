@@ -1,0 +1,22 @@
+/* The links sit in one row with a "|" between them. The separator is drawn by CSS, so it is not part of the link text. */
+.nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-list li {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-list li + li::before {
+    content: "|";
+    content: "|" / "";
+    margin: 0 0.75rem;
+}

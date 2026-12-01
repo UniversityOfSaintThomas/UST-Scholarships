@@ -1,5 +1,5 @@
 /**
- * Apex controller for the scholarshipRecommenderLwc component: the page an outside recommender (a teacher or an
+ * Apex controller for the scholarshipAppRecommenderLwc component: the page an outside recommender (a teacher or an
  * employer) opens from the emailed link to read the request and submit a recommendation.
  *
  * LWC counterpart of ScholarshipRecommenderController. Recommenders have no login, so the page is open to
@@ -13,7 +13,7 @@
  * the server (the VF page only hid the form), refuses an empty recommendation, and updates only the
  * recommendation text and its received date, not the whole record.
  */
-public with sharing class ScholarshipRecommenderLwcController {
+public with sharing class ScholarshipAppRecommenderLwcController {
 
     // The form can be filled in.
     public static final String STATUS_READY = 'READY';

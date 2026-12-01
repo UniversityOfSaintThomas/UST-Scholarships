@@ -1,9 +1,9 @@
 import {createElement} from "lwc";
-import ScholarshipClosedLwc from "c/scholarshipClosedLwc";
+import ScholarshipAppClosedLwc from "c/scholarshipAppClosedLwc";
 import {CurrentPageReference} from "lightning/navigation";
-import getAccessStatus from "@salesforce/apex/ScholarshipLwcService.getAccessStatus";
+import getAccessStatus from "@salesforce/apex/ScholarshipAppLwcService.getAccessStatus";
 
-jest.mock("@salesforce/apex/ScholarshipLwcService.getAccessStatus", () => ({default: jest.fn()}), {virtual: true});
+jest.mock("@salesforce/apex/ScholarshipAppLwcService.getAccessStatus", () => ({default: jest.fn()}), {virtual: true});
 
 const SID = "Scholarship-ABC";
 const OPEN_DISPLAY = "Monday January 05, 2026 8:00 AM CST";
@@ -14,7 +14,7 @@ const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function mountWith(access, sid = SID) {
     getAccessStatus.mockResolvedValue(access);
-    const element = createElement("c-scholarship-closed-lwc", {is: ScholarshipClosedLwc});
+    const element = createElement("c-scholarship-app-closed-lwc", {is: ScholarshipAppClosedLwc});
     document.body.appendChild(element);
     CurrentPageReference.emit({state: sid ? {sid} : {}});
     await flushPromises();
@@ -23,7 +23,7 @@ async function mountWith(access, sid = SID) {
 
 const q = (element, selector) => element.shadowRoot.querySelector(selector);
 
-describe("c-scholarship-closed-lwc", () => {
+describe("c-scholarship-app-closed-lwc", () => {
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -109,7 +109,7 @@ describe("c-scholarship-closed-lwc", () => {
 
     it("shows an error when loading fails", async () => {
         getAccessStatus.mockRejectedValue({body: {message: "Boom"}});
-        const element = createElement("c-scholarship-closed-lwc", {is: ScholarshipClosedLwc});
+        const element = createElement("c-scholarship-app-closed-lwc", {is: ScholarshipAppClosedLwc});
         document.body.appendChild(element);
         CurrentPageReference.emit({state: {sid: SID}});
         await flushPromises();

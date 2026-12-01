@@ -6,7 +6,7 @@
  * applicant's Contact is always derived on the server from the running user.
  *
  * Instead of redirecting with a PageReference, every method returns the access status from
- * ScholarshipLwcService so the LWC can decide where to navigate.
+ * ScholarshipAppLwcService so the LWC can decide where to navigate.
  */
 public with sharing class ScholarshipAppPage1LwcController {
 
@@ -48,7 +48,7 @@ public with sharing class ScholarshipAppPage1LwcController {
      */
     @AuraEnabled(cacheable=false)
     public static PageData getPageData(String sid) {
-        return buildPageData(sid, ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+        return buildPageData(sid, ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     /**
@@ -65,17 +65,17 @@ public with sharing class ScholarshipAppPage1LwcController {
     @AuraEnabled(cacheable=false)
     public static SaveResult saveCriteria(String sid, Decimal declaredGpa, Decimal declaredActSat, Boolean confirmed) {
         return saveCriteriaForContact(sid, declaredGpa, declaredActSat, confirmed,
-                ScholarshipSharedUtilities.getActiveContactId(), ScholarshipLwcService.getAccessStatus(sid));
+                ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
     @TestVisible
-    private static PageData buildPageData(String sid, Id contactId, ScholarshipLwcService.AccessResult access) {
+    private static PageData buildPageData(String sid, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         PageData data = new PageData();
         data.status = access.status;
 
-        Scholarship__c scholarship = ScholarshipLwcService.getScholarshipInfo(sid);
+        Scholarship__c scholarship = ScholarshipAppLwcService.getScholarshipInfo(sid);
         if (scholarship == null) {
-            data.status = ScholarshipLwcService.STATUS_NOT_FOUND;
+            data.status = ScholarshipAppLwcService.STATUS_NOT_FOUND;
             return data;
         }
 
@@ -85,12 +85,12 @@ public with sharing class ScholarshipAppPage1LwcController {
         data.selfReportRequired = scholarship.Self_Report_ACT_GPA_Criteria__c == true;
 
         // Nothing else is needed when the LWC is going to redirect.
-        if (access.status != ScholarshipLwcService.STATUS_OPEN) {
+        if (access.status != ScholarshipAppLwcService.STATUS_OPEN) {
             return data;
         }
 
         if (contactId != null) {
-            Scholarship_Applicant__c applicant = ScholarshipSharedUtilities.getApplicantInfo(scholarship.Id, contactId);
+            Scholarship_Applicant__c applicant = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
             data.declaredGpa = applicant.Declared_GPA__c;
             data.declaredActSat = applicant.Declared_ACT_SAT__c;
             data.confirmedCriteria = applicant.Confirmed_Criteria__c == true;
@@ -101,19 +101,19 @@ public with sharing class ScholarshipAppPage1LwcController {
 
     @TestVisible
     private static SaveResult saveCriteriaForContact(String sid, Decimal declaredGpa, Decimal declaredActSat, Boolean confirmed,
-            Id contactId, ScholarshipLwcService.AccessResult access) {
+            Id contactId, ScholarshipAppLwcService.AccessResult access) {
         SaveResult result = new SaveResult();
 
-        Scholarship__c scholarship = ScholarshipLwcService.getScholarshipInfo(sid);
+        Scholarship__c scholarship = ScholarshipAppLwcService.getScholarshipInfo(sid);
         if (scholarship == null) {
-            result.status = ScholarshipLwcService.STATUS_NOT_FOUND;
+            result.status = ScholarshipAppLwcService.STATUS_NOT_FOUND;
             result.message = 'Scholarship not found.';
             return result;
         }
 
         // Same gate as the VF sanityCheck: only an open, not yet completed application can be saved.
         result.status = access.status;
-        if (access.status != ScholarshipLwcService.STATUS_OPEN) {
+        if (access.status != ScholarshipAppLwcService.STATUS_OPEN) {
             result.message = 'This scholarship is not currently available for editing.';
             return result;
         }
@@ -130,7 +130,7 @@ public with sharing class ScholarshipAppPage1LwcController {
             return result;
         }
 
-        Scholarship_Applicant__c applicant = ScholarshipSharedUtilities.getApplicantInfo(scholarship.Id, contactId);
+        Scholarship_Applicant__c applicant = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
         Boolean sendStartedEmail = false;
 
         applicant.Scholarship__c = scholarship.Id;
@@ -180,8 +180,8 @@ public with sharing class ScholarshipAppPage1LwcController {
      */
     private static Boolean sendStartedEmail(Scholarship__c scholarship, Id applicantId, Id contactId) {
         try {
-            Scholarship_Applicant__c saved = ScholarshipSharedUtilities.getApplicantInfo(scholarship.Id, contactId);
-            ScholarshipSharedUtilities.emailUtilities emailBuilder = new ScholarshipSharedUtilities.emailUtilities();
+            Scholarship_Applicant__c saved = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
+            ScholarshipAppLwcService.EmailUtilities emailBuilder = new ScholarshipAppLwcService.EmailUtilities();
             List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>{
                     emailBuilder.createEmail(scholarship.Start_Scholarship_Email_Template_Id__c, scholarship.Org_Wide_Email_Id__c,
                             applicantId, saved.Contact__c, saved.Contact__r.Email)

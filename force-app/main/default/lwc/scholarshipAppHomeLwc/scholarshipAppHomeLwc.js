@@ -1,5 +1,4 @@
 import {api, LightningElement, wire} from "lwc";
-import {NavigationMixin} from "lightning/navigation";
 import {getRecord} from "lightning/uiRecordApi";
 import USER_ID from "@salesforce/user/Id";
 import FIRST_NAME from "@salesforce/schema/User.FirstName";
@@ -10,13 +9,13 @@ import LAST_NAME from "@salesforce/schema/User.LastName";
  * "Scholarships for {first name} {last name}" line and the "Admissions Home" link, followed by the
  * eligible scholarship list. The list itself is the existing scholarshipEligibleListView component.
  */
-export default class ScholarshipHomeLwc extends NavigationMixin(LightningElement) {
+export default class ScholarshipAppHomeLwc extends LightningElement {
 
-    // Experience Builder page the "Admissions Home" link opens. "Home" is the site's standard home page.
-    @api admissionsHomePageName = "Home";
     @api admissionsHomeLabel = "Admissions Home";
 
-    admissionsHomeUrl = "#";
+    // Admissions Home is the ApplicationPortal Visualforce page of the site, not an Experience Builder page, so it
+    // is a plain URL and the link is followed normally.
+    admissionsHomeUrl = "/Admissions/ApplicationPortal";
     firstName;
     lastName;
 
@@ -30,27 +29,5 @@ export default class ScholarshipHomeLwc extends NavigationMixin(LightningElement
 
     get fullName() {
         return [this.firstName, this.lastName].filter(Boolean).join(" ");
-    }
-
-    connectedCallback() {
-        this[NavigationMixin.GenerateUrl](this.admissionsHomePageReference)
-            .then((url) => {
-                this.admissionsHomeUrl = url;
-            })
-            .catch(() => {
-                // Keep the "#" fallback; the click handler still navigates.
-            });
-    }
-
-    get admissionsHomePageReference() {
-        return {
-            type: "comm__namedPage",
-            attributes: {name: this.admissionsHomePageName}
-        };
-    }
-
-    handleAdmissionsHomeClick(event) {
-        event.preventDefault();
-        this[NavigationMixin.Navigate](this.admissionsHomePageReference);
     }
 }

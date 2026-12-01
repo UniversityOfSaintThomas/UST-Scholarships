@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Question_6_Text__c</fullName>
+    <description>Text describing the question to be answered for question 6.</description>
+    <inlineHelpText>Text describing the question to be answered for question 6.</inlineHelpText>
+    <label>Question 6 Text</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>Html</type>
+    <visibleLines>10</visibleLines>
+</CustomField>

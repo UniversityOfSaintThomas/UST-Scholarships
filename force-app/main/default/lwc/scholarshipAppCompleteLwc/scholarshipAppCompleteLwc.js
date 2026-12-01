@@ -1,9 +1,9 @@
 import {api, LightningElement, wire} from "lwc";
 import {CurrentPageReference, NavigationMixin} from "lightning/navigation";
 import getPageData from "@salesforce/apex/ScholarshipAppCompleteLwcController.getPageData";
-import {reduceError} from "c/scholarshipAppLwcUtils";
+import {reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 
-// Values returned by ScholarshipLwcService.getAccessStatus(). Only a submitted application (COMPLETE) is shown.
+// Values returned by ScholarshipAppLwcService.getAccessStatus(). Only a submitted application (COMPLETE) is shown.
 const STATUS_COMPLETE = "COMPLETE";
 const STATUS_OPEN = "OPEN";
 const STATUS_CLOSED = "CLOSED";
@@ -102,6 +102,7 @@ export default class ScholarshipAppCompleteLwc extends NavigationMixin(Lightning
                 return;
             }
             this.pageData = data;
+            setPageTitle(data.scholarshipName, "Complete!");
         } catch (error) {
             this.loadError = reduceError(error);
         } finally {
