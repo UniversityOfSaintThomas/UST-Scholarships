@@ -24,6 +24,7 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
     // Experience Builder page API names. Editable in Experience Builder, so they can be corrected
     // without a code change if the site's page names differ from these defaults.
     @api nextPageName = "Scholarship_Application_Page_Lwc_2__c";
+    @api emergencyGrantPageName = "Emergency_Grant_Lwc__c";
     @api closedPageName = "Scholarship_Closed_Lwc__c";
     @api completePageName = "Scholarship_Application_Complete_Lwc__c";
     @api homePageName = "Scholarship_Home_Lwc__c";
@@ -57,8 +58,27 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
         return !!this.pageData;
     }
 
+    /**
+     * The shared navigation is hidden for Emergency Grants. It also waits for the page data, so it does not flash
+     * up for an Emergency Grant before the scholarship's record type is known.
+     *
+     * @returns {boolean} True when the navigation should be shown.
+     */
+    get showNav() {
+        return !this.isLoading && !(this.pageData && this.pageData.emergencyGrant);
+    }
+
     get scholarshipName() {
         return this.pageData ? this.pageData.scholarshipName : "";
+    }
+
+    /**
+     * Where a successful save goes: the Emergency Grant page for Emergency Grants, otherwise Page 2.
+     *
+     * @returns {string} The Experience Builder page API name.
+     */
+    get afterSavePageName() {
+        return this.pageData && this.pageData.emergencyGrant ? this.emergencyGrantPageName : this.nextPageName;
     }
 
     get hasDescription() {
@@ -192,7 +212,7 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
                         variant: "warning"
                     }));
                 }
-                this.navigateTo(this.nextPageName, true);
+                this.navigateTo(this.afterSavePageName, true);
                 navigating = true;
                 return;
             }

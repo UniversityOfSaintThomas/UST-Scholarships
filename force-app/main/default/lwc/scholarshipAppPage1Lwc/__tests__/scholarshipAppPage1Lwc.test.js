@@ -93,6 +93,13 @@ describe("c-scholarship-app-page1-lwc", () => {
 
             expect(q(element, "c-scholarship-app-nav-lwc")).not.toBeNull();
         });
+
+        it("is not shown for an Emergency Grant", async () => {
+            const element = await mountWith(openData({emergencyGrant: true}));
+
+            expect(q(element, "h2 strong").textContent).toBe("Test Scholarship");
+            expect(q(element, "c-scholarship-app-nav-lwc")).toBeNull();
+        });
     });
 
     describe("loading", () => {
@@ -225,6 +232,21 @@ describe("c-scholarship-app-page1-lwc", () => {
             expect(saveCriteria).toHaveBeenCalledWith({sid: SID, declaredGpa: null, declaredActSat: null, confirmed: true});
             expect(mockNavigate).toHaveBeenCalledWith(
                 {type: "comm__namedPage", attributes: {name: "Scholarship_Application_Page_Lwc_2__c"}, state: {sid: SID}},
+                true
+            );
+        });
+
+        it("saves and navigates to the Emergency Grant page, not Page 2, for an Emergency Grant", async () => {
+            saveCriteria.mockResolvedValue({success: true, status: "OPEN", startedEmailFailed: false});
+            const element = await mountWith(openData({emergencyGrant: true}));
+
+            changeField(element, "confirmed", {checked: true});
+            await clickContinue(element);
+
+            expect(saveCriteria).toHaveBeenCalledWith({sid: SID, declaredGpa: null, declaredActSat: null, confirmed: true});
+            expect(mockNavigate).toHaveBeenCalledTimes(1);
+            expect(mockNavigate).toHaveBeenCalledWith(
+                {type: "comm__namedPage", attributes: {name: "Emergency_Grant_Lwc__c"}, state: {sid: SID}},
                 true
             );
         });

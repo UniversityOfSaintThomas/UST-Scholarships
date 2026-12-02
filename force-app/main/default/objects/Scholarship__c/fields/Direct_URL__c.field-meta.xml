@@ -3,7 +3,7 @@
     <fullName>Direct_URL__c</fullName>
     <description>Direct link to the scholarship bypassing the scholarship home screen.</description>
     <externalId>false</externalId>
-    <formula>$Setup.Application_Setting__c.Community_URL__c &amp; &apos;/scholarshipapplicationpage1?sid=&apos; &amp; Scholarship_ID__c</formula>
+    <formula>$Setup.Application_Setting__c.Community_URL__c &amp; &apos;/s/scholarshipapplicationpagelwc1?sid=&apos; &amp; Scholarship_ID__c</formula>
     <inlineHelpText>Direct link to the scholarship bypassing the scholarship home screen.</inlineHelpText>
     <label>Direct URL</label>
     <required>false</required>

@@ -18,6 +18,9 @@ public with sharing class ScholarshipAppLwcService {
     public static final String STATUS_COMPLETE = 'COMPLETE';
     public static final String STATUS_OPEN = 'OPEN';
 
+    // DeveloperName of the Scholarship__c record type whose applicants use the Emergency Grant page instead of Page 2.
+    public static final String EMERGENCY_GRANT_RECORD_TYPE = 'Emergency_Grant';
+
     /**
      * Simple status returned in place of the PageReference used by the VF flow. The LWC decides
      * where to navigate based on status.
@@ -118,6 +121,18 @@ public with sharing class ScholarshipAppLwcService {
     }
 
     /**
+     * Whether the scholarship is an Emergency Grant. Those applicants answer the Emergency Grant page after
+     * Page 1 instead of Page 2.
+     *
+     * @param scholarship A scholarship read by getScholarshipInfo, which includes its record type.
+     * @return True when the scholarship's record type is Emergency Grant.
+     */
+    public static Boolean isEmergencyGrant(Scholarship__c scholarship) {
+        return scholarship != null && scholarship.RecordType != null
+                && scholarship.RecordType.DeveloperName == EMERGENCY_GRANT_RECORD_TYPE;
+    }
+
+    /**
      * The running user's Contact. Read in system context, as the VF flow did.
      *
      * @return The running user's Contact id, or null if the user has none.
@@ -214,7 +229,8 @@ public with sharing class ScholarshipAppLwcService {
                             Review_Award_Process_Description__c, Self_Report_ACT_GPA_Criteria__c, Essay_1_Allow_Upload__c, Essay_2_Allow_Upload__c,
                             Communicated_Close_Date__c, Org_Wide_Email_Id__c, Submit_Scholarship_Email_Template_Id__c, Send_Started_Scholarship_Email__c,
                             Start_Scholarship_Email_Template_Id__c, Recommender_Option__c, Recommender2_Option__c, Recommender_Email_Template_Id__c,
-                            Recommender2_Email_Template_Id__c, RecordTypeId, Open_Time__c, Close_Time__c
+                            Recommender2_Email_Template_Id__c, RecordTypeId, RecordType.DeveloperName, Open_Time__c, Close_Time__c,
+                            Emergency_Grant_Eligible_Expenses__c, Emergency_Grant_Upload_Documents__c
                     FROM Scholarship__c
                     WHERE Scholarship_ID__c = :sid
                     LIMIT 1
@@ -253,7 +269,7 @@ public with sharing class ScholarshipAppLwcService {
                             Recommender_Email__c, Recommender_Name__c, Scholarship_Complete__c, Scholarship__c, Signature__c, Scholarship_Status__c,
                             Essay_1_Uploaded_Orig_Filename__c, Essay_2_Uploaded_Orig_Filename__c, Scholarship_Date_Started__c, Scholarship_Date_Submitted__c,
                             Recommendation2_Request_Date__c, Recommendation_Request_Date__c, Contact__c, Recommendation_Link__c, Recommendation_Link_2__c,
-                            Contact__r.Name, Contact__r.Email
+                            Emergency_Grant_Eligible_Expenses__c, Contact__r.Name, Contact__r.Email
                     FROM Scholarship_Applicant__c
                     WHERE Contact__c = :contactId
                     AND Scholarship__c = :scholarshipRecordId

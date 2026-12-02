@@ -12,6 +12,8 @@
         <targetConfig targets="lightningCommunity__Default">
             <property name="nextPageName" type="String" label="Next page (Page 2) API name"
                       description="Experience Builder page API name to open after the applicant confirms."/>
+            <property name="emergencyGrantPageName" type="String" label="Emergency Grant page API name"
+                      description="Experience Builder page API name to open after the applicant confirms, for Emergency Grant scholarships."/>
             <property name="closedPageName" type="String" label="Closed page API name"
                       description="Page shown when the scholarship is closed or not yet open."/>
             <property name="completePageName" type="String" label="Complete page API name"

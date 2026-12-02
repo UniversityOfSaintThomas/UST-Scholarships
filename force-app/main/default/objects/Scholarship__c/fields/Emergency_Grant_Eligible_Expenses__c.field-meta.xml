@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Emergency_Grant_Eligible_Expenses__c</fullName>
+    <label>Emergency Grant Eligible Expenses</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Housing/Rent Payments</fullName>
+                <default>false</default>
+                <label>Housing/Rent Payments</label>
+            </value>
+            <value>
+                <fullName>Auto Repair: to make a car operable and safe (no bodywork or preventative maintenance)</fullName>
+                <default>false</default>
+                <label>Auto Repair: to make a car operable and safe (no bodywork or preventative maintenance)</label>
+            </value>
+            <value>
+                <fullName>Gasoline Costs</fullName>
+                <default>false</default>
+                <label>Gasoline Costs</label>
+            </value>
+            <value>
+                <fullName>Public Transportation</fullName>
+                <default>false</default>
+                <label>Public Transportation</label>
+            </value>
+            <value>
+                <fullName>Groceries</fullName>
+                <default>false</default>
+                <label>Groceries</label>
+            </value>
+            <value>
+                <fullName>Utilities</fullName>
+                <default>false</default>
+                <label>Utilities</label>
+            </value>
+            <value>
+                <fullName>Necessities for Children</fullName>
+                <default>false</default>
+                <label>Necessities for Children</label>
+            </value>
+            <value>
+                <fullName>Health/Medical Related Bills</fullName>
+                <default>false</default>
+                <label>Health/Medical Related Bills</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

@@ -1,0 +1,189 @@
+<template>
+    <template lwc:if={isLoading}>
+        <div class="slds-is-relative slds-p-vertical_xx-large">
+            <lightning-spinner alternative-text="Loading"
+                               size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <template lwc:if={loadError}>
+        <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert" data-id="load-error">
+            {loadError}
+        </div>
+    </template>
+
+    <template lwc:if={missingSid}>
+        <div class="slds-p-vertical_small" data-id="missing-sid">
+            <p class="slds-text-body_regular slds-m-bottom_small">No scholarship was selected. Choose a scholarship from the scholarship list to begin an application.</p>
+            <lightning-button variant="brand"
+                              label="View scholarship list"
+                              data-id="go-home"
+                              onclick={handleGoHome}></lightning-button>
+        </div>
+    </template>
+
+    <template lwc:if={hasData}>
+        <div class="slds-grid slds-wrap">
+            <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1">
+                <h2 class="slds-text-heading_large" data-id="heading"><strong>{scholarshipName}</strong></h2>
+            </div>
+
+            <template lwc:if={hasQuestions}>
+                <div class="slds-col slds-p-top_x-small slds-size_1-of-1">
+                    <h2 class="slds-text-heading_medium">Application Questions</h2>
+                </div>
+
+                <template for:each={displayQuestions} for:item="question">
+                    <div key={question.questionNumber} class="slds-col slds-p-bottom_x-small slds-size_1-of-1" data-id="question">
+                        <lightning-formatted-rich-text value={question.promptHtml}></lightning-formatted-rich-text>
+                        <lightning-textarea label={question.label}
+                                            variant="label-hidden"
+                                            value={question.answer}
+                                            max-length={question.maxLength}
+                                            data-question={question.questionNumber}
+                                            onchange={handleAnswerChange}></lightning-textarea>
+                        <div class="slds-grid slds-grid_align-spread">
+                            <div class="slds-form-element__help">This field is required</div>
+                            <div class="slds-form-element__help" data-id="word-count">{question.wordCountLabel}</div>
+                        </div>
+                        <template lwc:if={question.errorText}>
+                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="question-error">{question.errorText}</div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+
+            <template lwc:if={hasExpenseOptions}>
+                <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="expenses">
+                    <h2 class="slds-text-heading_medium">Eligible Expenses</h2>
+                    <lightning-checkbox-group name="expenses"
+                                              label="Select all of the expenses you need help with."
+                                              options={expenseCheckboxOptions}
+                                              value={selectedExpenses}
+                                              data-id="expenses-group"
+                                              onchange={handleExpensesChange}></lightning-checkbox-group>
+                    <div class="slds-form-element__help">Select at least one expense.</div>
+                    <template lwc:if={expensesError}>
+                        <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="expenses-error">{expensesError}</div>
+                    </template>
+
+                    <template lwc:if={showOtherExpense}>
+                        <div class="slds-size_1-of-1 slds-size_6-of-12 slds-p-top_x-small">
+                            <lightning-input type="text"
+                                             label="Other expense"
+                                             value={otherExpense}
+                                             max-length="255"
+                                             data-id="other-expense"
+                                             onchange={handleOtherExpenseChange}></lightning-input>
+                            <div class="slds-form-element__help">Please describe the other expense.</div>
+                            <template lwc:if={otherExpenseError}>
+                                <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="other-expense-error">{otherExpenseError}</div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:if={allowDocuments}>
+                <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="documents">
+                    <h2 class="slds-text-heading_medium">Supporting Documents</h2>
+
+                    <template lwc:if={hasDocuments}>
+                        <ul class="slds-p-vertical_x-small" data-id="document-list">
+                            <template for:each={displayDocuments} for:item="doc">
+                                <li key={doc.documentId} class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xx-small" data-id="document">
+                                    <span class="slds-m-right_small" data-id="document-name">{doc.filename}</span>
+                                    <lightning-button variant="neutral"
+                                                      label="Remove"
+                                                      disabled={doc.isBusy}
+                                                      data-document={doc.documentId}
+                                                      data-id="document-delete"
+                                                      onclick={handleDeleteDocument}></lightning-button>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <div class="slds-p-vertical_x-small" data-id="document-upload">
+                        <lightning-file-upload label="Upload documents"
+                                               name="documentFile"
+                                               record-id={applicantId}
+                                               accept={allowedExtensions}
+                                               multiple
+                                               disabled={uploadDisabled}
+                                               data-id="document-file-upload"
+                                               onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                        <div class="slds-form-element__help" data-id="document-help">{documentHelpText}</div>
+                        <template lwc:if={uploadError}>
+                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="document-error">{uploadError}</div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={hasCompletionStatement}>
+                <div class="slds-col slds-p-top_medium slds-size_1-of-1" data-id="completion">
+                    <h2 class="slds-text-heading_medium">Digital Consent &amp; Submit</h2>
+                    <lightning-formatted-rich-text value={completionStatementHtml}></lightning-formatted-rich-text>
+                    <div class="slds-size_1-of-1 slds-size_6-of-12 slds-p-top_x-small slds-p-bottom_medium">
+                        <lightning-input type="text"
+                                         label="By initialing here you agree to the above statement."
+                                         value={signature}
+                                         max-length="30"
+                                         data-id="signature"
+                                         onchange={handleSignatureChange}></lightning-input>
+                        <div class="slds-form-element__help">This field is required</div>
+                        <template lwc:if={signatureError}>
+                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="signature-error">{signatureError}</div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={saveConfirmed}>
+                <div class="slds-col slds-size_1-of-1 slds-p-top_small">
+                    <div class="slds-notify slds-notify_alert slds-alert_success" role="status" data-id="save-confirmation">
+                        <span><strong>Saved:</strong> Your scholarship application has been saved and you can return to it at any time. Your scholarship will not be submitted until you click “Save &amp; Submit” below.</span>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={saveError}>
+                <div class="slds-col slds-size_1-of-1 slds-p-top_small">
+                    <div class="slds-notify slds-notify_alert slds-alert_error" role="alert" data-id="save-error">
+                        {saveError}
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={hasSubmitErrors}>
+                <div class="slds-col slds-size_1-of-1 slds-p-top_small">
+                    <div class="slds-notify slds-notify_alert slds-alert_error" role="alert" data-id="submit-summary">
+                        Please complete the required fields shown above before submitting.
+                    </div>
+                </div>
+            </template>
+
+            <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-p-top_medium">
+                <lightning-button variant="neutral"
+                                  label="Previous Page"
+                                  data-id="previous-page"
+                                  onclick={handlePreviousPage}></lightning-button>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-p-top_medium">
+                <lightning-button variant="brand"
+                                  label="Save &amp; Finish Later"
+                                  data-id="save-finish-later"
+                                  disabled={isSaving}
+                                  onclick={handleSaveFinishLater}></lightning-button>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-p-top_medium">
+                <lightning-button variant="brand"
+                                  label="Save &amp; Submit"
+                                  data-id="save-submit"
+                                  disabled={isSaving}
+                                  onclick={handleSubmit}></lightning-button>
+            </div>
+        </div>
+    </template>
+</template>

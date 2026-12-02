@@ -27,6 +27,8 @@ public with sharing class ScholarshipAppCompleteLwcController {
     public class PageData {
         @AuraEnabled public String status;
         @AuraEnabled public String scholarshipName;
+        // True for the Emergency Grant record type, whose pages do not show the scholarship navigation.
+        @AuraEnabled public Boolean emergencyGrant = false;
         @AuraEnabled public String reviewAwardProcessDescriptionHtml;
         // Only the recommenders whose request was sent.
         @AuraEnabled public List<RecommenderStatus> recommenders = new List<RecommenderStatus>();
@@ -56,6 +58,7 @@ public with sharing class ScholarshipAppCompleteLwcController {
         }
 
         data.scholarshipName = scholarship.Name;
+        data.emergencyGrant = ScholarshipAppLwcService.isEmergencyGrant(scholarship);
 
         // Only a submitted application gets the details; the LWC redirects for every other status.
         if (access.status != ScholarshipAppLwcService.STATUS_COMPLETE) {

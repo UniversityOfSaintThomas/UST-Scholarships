@@ -184,6 +184,7 @@ describe("c-scholarship-app-page2-lwc", () => {
             ["CLOSED", "Scholarship_Closed_Lwc__c", {sid: SID}],
             ["NOT_YET_OPEN", "Scholarship_Closed_Lwc__c", {sid: SID}],
             ["CRITERIA_REQUIRED", "Scholarship_Application_Page_Lwc_1__c", {sid: SID}],
+            ["EMERGENCY_GRANT", "Emergency_Grant_Lwc__c", {sid: SID}],
             ["NOT_FOUND", "Scholarship_Home_Lwc__c", {}]
         ])("navigates away when the status is %s", async (status, pageName, state) => {
             await mountWith({status, questions: []});

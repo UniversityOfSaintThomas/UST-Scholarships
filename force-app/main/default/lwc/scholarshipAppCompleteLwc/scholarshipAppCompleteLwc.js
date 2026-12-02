@@ -44,6 +44,16 @@ export default class ScholarshipAppCompleteLwc extends NavigationMixin(Lightning
         return !!this.pageData;
     }
 
+    /**
+     * The shared navigation is hidden for Emergency Grants. It also waits for the page data, so it does not flash
+     * up for an Emergency Grant before the scholarship's record type is known.
+     *
+     * @returns {boolean} True when the navigation should be shown.
+     */
+    get showNav() {
+        return !this.isLoading && !(this.pageData && this.pageData.emergencyGrant);
+    }
+
     get scholarshipName() {
         return this.pageData ? this.pageData.scholarshipName : "";
     }

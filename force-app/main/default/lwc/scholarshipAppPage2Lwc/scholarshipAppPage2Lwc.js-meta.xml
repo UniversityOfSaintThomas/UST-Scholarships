@@ -18,6 +18,8 @@
                       description="Page shown when the application has already been submitted."/>
             <property name="homePageName" type="String" label="Home page API name"
                       description="Page shown when the scholarship cannot be found."/>
+            <property name="emergencyGrantPageName" type="String" label="Emergency Grant page API name"
+                      description="Page opened for Emergency Grant scholarships, which do not use this page."/>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

@@ -18,6 +18,7 @@ const STATUS_COMPLETE = "COMPLETE";
 const STATUS_CLOSED = "CLOSED";
 const STATUS_NOT_YET_OPEN = "NOT_YET_OPEN";
 const STATUS_CRITERIA_REQUIRED = "CRITERIA_REQUIRED";
+const STATUS_EMERGENCY_GRANT = "EMERGENCY_GRANT";
 
 // Same wording as the inline confirmation (without its bold "Saved:" lead-in, which is the toast title).
 const SAVED_MESSAGE = "Your scholarship application has been saved and you can return to it at any time. " +
@@ -40,6 +41,7 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
     @api closedPageName = "Scholarship_Closed_Lwc__c";
     @api completePageName = "Scholarship_Application_Complete_Lwc__c";
     @api homePageName = "Scholarship_Home_Lwc__c";
+    @api emergencyGrantPageName = "Emergency_Grant_Lwc__c";
 
     sid;
     pageData;
@@ -516,6 +518,8 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
             this.navigateTo(this.closedPageName, true);
         } else if (status === STATUS_CRITERIA_REQUIRED) {
             this.navigateTo(this.previousPageName, true);
+        } else if (status === STATUS_EMERGENCY_GRANT) {
+            this.navigateTo(this.emergencyGrantPageName, true);
         } else {
             // Unknown scholarship: back to the scholarship list, as the VF page did.
             this.navigateTo(this.homePageName, false);

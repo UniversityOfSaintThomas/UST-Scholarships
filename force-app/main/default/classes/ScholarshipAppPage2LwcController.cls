@@ -24,6 +24,12 @@ public with sharing class ScholarshipAppPage2LwcController {
      */
     public static final String STATUS_CRITERIA_REQUIRED = 'CRITERIA_REQUIRED';
 
+    /**
+     * Returned in place of OPEN for an Emergency Grant, so the LWC sends the applicant to the Emergency Grant
+     * page, which has its own questions.
+     */
+    public static final String STATUS_EMERGENCY_GRANT = 'EMERGENCY_GRANT';
+
     // Question_N_Answer__c is a 7000 character long text area; Essay_N_Answer__c is a 131072 character rich text area.
     @TestVisible private static final Integer MAX_ANSWER_LENGTH = 7000;
     @TestVisible private static final Integer MAX_ESSAY_LENGTH = 131072;
@@ -255,6 +261,11 @@ public with sharing class ScholarshipAppPage2LwcController {
         }
 
         data.applicantId = applicant.Id;
+        // Emergency Grants answer the Emergency Grant page instead; the LWC redirects there.
+        if (ScholarshipAppLwcService.isEmergencyGrant(scholarship)) {
+            data.status = STATUS_EMERGENCY_GRANT;
+            return data;
+        }
         for (String extension : ALLOWED_FILE_EXTENSIONS) {
             data.allowedFileExtensions.add('.' + extension);
         }

@@ -1,5 +1,7 @@
 <template>
-    <c-scholarship-app-nav-lwc scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
+    <template lwc:if={showNav}>
+        <c-scholarship-app-nav-lwc scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
+    </template>
 
     <template lwc:if={isLoading}>
         <div class="slds-is-relative slds-p-vertical_xx-large">

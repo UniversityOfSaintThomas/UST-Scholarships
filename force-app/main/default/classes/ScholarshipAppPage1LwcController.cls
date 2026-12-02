@@ -29,6 +29,8 @@ public with sharing class ScholarshipAppPage1LwcController {
         @AuraEnabled public Decimal declaredGpa;
         @AuraEnabled public Decimal declaredActSat;
         @AuraEnabled public Boolean confirmedCriteria = false;
+        // True for the Emergency Grant record type: after Page 1 the applicant goes to the Emergency Grant page, not Page 2.
+        @AuraEnabled public Boolean emergencyGrant = false;
         @AuraEnabled public List<String> configWarnings = new List<String>();
     }
 
@@ -83,6 +85,7 @@ public with sharing class ScholarshipAppPage1LwcController {
         data.description = scholarship.Description__c;
         data.criteriaStatement = scholarship.Criteria_Statement__c;
         data.selfReportRequired = scholarship.Self_Report_ACT_GPA_Criteria__c == true;
+        data.emergencyGrant = ScholarshipAppLwcService.isEmergencyGrant(scholarship);
 
         // Nothing else is needed when the LWC is going to redirect.
         if (access.status != ScholarshipAppLwcService.STATUS_OPEN) {

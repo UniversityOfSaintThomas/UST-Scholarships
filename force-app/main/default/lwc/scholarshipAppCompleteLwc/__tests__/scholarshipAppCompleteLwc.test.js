@@ -81,6 +81,13 @@ describe("c-scholarship-app-complete-lwc", () => {
             expect(nav).not.toBeNull();
             expect(nav.scholarshipListPageName).toBe("Scholarship_Home_Lwc__c");
         });
+
+        it("is not shown for an Emergency Grant", async () => {
+            const element = await mountWith(completeData({emergencyGrant: true}));
+
+            expect(q(element, '[data-id="heading"]')).not.toBeNull();
+            expect(q(element, "c-scholarship-app-nav-lwc")).toBeNull();
+        });
     });
 
     describe("the confirmation", () => {
