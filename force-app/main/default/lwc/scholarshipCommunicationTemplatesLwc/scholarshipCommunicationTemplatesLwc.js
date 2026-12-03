@@ -31,6 +31,9 @@ const FIELDS = [
     RECORD_TYPE_DEVELOPER_NAME
 ];
 
+// The scholarship record types this component applies to.
+const ELIGIBLE_RECORD_TYPES = ["Graduate_Scholarship", "Scholarship", "Signature_Programs", "Emergency_Grant"];
+
 export default class ScholarshipCommunicationTemplatesLwc extends LightningElement {
     @api recordId;
 
@@ -78,16 +81,16 @@ export default class ScholarshipCommunicationTemplatesLwc extends LightningEleme
         return this.recommenderOption2 === "Recommender2 Required" || this.recommenderOption2 === "Recommender2 Optional";
     }
     get startPreviewDisabled() {
-        return !!!this.templateDetails.startTemplate.select;
+        return !this.templateDetails.startTemplate.select;
     };
     get submitPreviewDisabled() {
-        return !!!this.templateDetails.submitTemplate.select;
+        return !this.templateDetails.submitTemplate.select;
     };
     get recommender1PreviewDisabled() {
-        return !!!this.templateDetails.recommender1Template.select;
+        return !this.templateDetails.recommender1Template.select;
     };
     get recommender2PreviewDisabled() {
-        return !!!this.templateDetails.recommender2Template.select;
+        return !this.templateDetails.recommender2Template.select;
     };
 
     renderedCallback() {
@@ -111,20 +114,20 @@ export default class ScholarshipCommunicationTemplatesLwc extends LightningEleme
             this.recommenderOption1 = getFieldValue(this.scholarshipFields, RECOMMENDER_OPTION1);
             this.recommenderOption2 = getFieldValue(this.scholarshipFields, RECOMMENDER_OPTION2);
             this.recordTypeDeveloperName = getFieldValue(this.scholarshipFields, RECORD_TYPE_DEVELOPER_NAME);
-            this.scholarshipEligibleCheck = this.recordTypeDeveloperName === "Graduate_Scholarship" || this.recordTypeDeveloperName === "Scholarship" || this.recordTypeDeveloperName === "Signature_Programs";
-            if (!!!this.templateDetails.orgWideEmail.initial) {
+            this.scholarshipEligibleCheck = ELIGIBLE_RECORD_TYPES.includes(this.recordTypeDeveloperName);
+            if (!this.templateDetails.orgWideEmail.initial) {
                 this.missingDefaults.push("'Sent From Email Address'");
             }
-            if (this.sendStartEmailCheck && !!!this.templateDetails.startTemplate.initial) {
+            if (this.sendStartEmailCheck && !this.templateDetails.startTemplate.initial) {
                 this.missingDefaults.push("'Started Scholarship Email Template'");
             }
-            if (!!!this.templateDetails.submitTemplate.initial) {
+            if (!this.templateDetails.submitTemplate.initial) {
                 this.missingDefaults.push("'Submitted Scholarship Email Template'");
             }
-            if ((this.recommenderOption1 === "Recommender Required" || this.recommenderOption1 === "Recommender Optional") && !!!this.templateDetails.recommender1Template.initial) {
+            if ((this.recommenderOption1 === "Recommender Required" || this.recommenderOption1 === "Recommender Optional") && !this.templateDetails.recommender1Template.initial) {
                 this.missingDefaults.push("'Recommender 1 Email Template'");
             }
-            if ((this.recommenderOption2 === "Recommender2 Required" || this.recommenderOption2 === "Recommender2 Optional") && !!!this.templateDetails.recommender2Template.initial) {
+            if ((this.recommenderOption2 === "Recommender2 Required" || this.recommenderOption2 === "Recommender2 Optional") && !this.templateDetails.recommender2Template.initial) {
                 this.missingDefaults.push("'Recommender 2 Email Template'");
             }
             this.setInitialValues();
@@ -175,11 +178,11 @@ export default class ScholarshipCommunicationTemplatesLwc extends LightningEleme
         this.templateDetails.submitTemplate.select = this.templateDetails.submitTemplate.initial;
         this.templateDetails.recommender1Template.select = this.templateDetails.recommender1Template.initial;
         this.templateDetails.recommender2Template.select = this.templateDetails.recommender2Template.initial;
-        for (const key in this.previewCheckbox) {
-            if (this.previewCheckbox[key].selector) {
-                this.previewCheckbox[key].selector.checked = false;
+        for (const checkbox of Object.values(this.previewCheckbox)) {
+            if (checkbox.selector) {
+                checkbox.selector.checked = false;
             }
-            this.previewCheckbox[key].clicked = false;
+            checkbox.clicked = false;
         }
         this.saveDisabled = true;
     }
