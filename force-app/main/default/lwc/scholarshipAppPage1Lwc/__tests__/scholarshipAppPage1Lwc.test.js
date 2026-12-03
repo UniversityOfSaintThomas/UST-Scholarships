@@ -61,6 +61,9 @@ async function mountWith(data, sid = SID) {
 }
 
 const q = (element, selector) => element.shadowRoot.querySelector(selector);
+// A help line under a field turns red when the field has a problem.
+const isRed = (element, dataId) => q(element, `[data-id="${dataId}"]`).classList.contains("slds-text-color_error");
+
 
 function changeField(element, field, detail) {
     q(element, `lightning-input[data-field="${field}"]`).dispatchEvent(new CustomEvent("change", {detail}));
@@ -208,7 +211,7 @@ describe("c-scholarship-app-page1-lwc", () => {
             await clickContinue(element);
 
             expect(saveCriteria).not.toHaveBeenCalled();
-            expect(q(element, '[data-id="confirmed-error"]')).not.toBeNull();
+            expect(isRed(element, "confirmed-help")).toBe(true);
             expect(mockNavigate).not.toHaveBeenCalled();
         });
 
@@ -219,7 +222,7 @@ describe("c-scholarship-app-page1-lwc", () => {
             changeField(element, "confirmed", {checked: true});
             await flushPromises();
 
-            expect(q(element, '[data-id="confirmed-error"]')).toBeNull();
+            expect(isRed(element, "confirmed-help")).toBe(false);
         });
 
         it("saves and navigates to Page 2 with the sid preserved", async () => {
@@ -261,11 +264,14 @@ describe("c-scholarship-app-page1-lwc", () => {
             await clickContinue(element);
 
             expect(saveCriteria).not.toHaveBeenCalled();
-            expect(q(element, '[data-id="gpa-error"]')).not.toBeNull();
-            expect(q(element, '[data-id="actsat-error"]')).not.toBeNull();
+            expect(isRed(element, "gpa-help")).toBe(true);
+            expect(isRed(element, "actsat-help")).toBe(true);
 
             changeField(element, "gpa", {value: "3.5"});
             changeField(element, "actSat", {value: "27"});
+            await flushPromises();
+            expect(isRed(element, "gpa-help")).toBe(false);
+            expect(isRed(element, "actsat-help")).toBe(false);
             await clickContinue(element);
 
             expect(saveCriteria).toHaveBeenCalledWith({sid: SID, declaredGpa: 3.5, declaredActSat: 27, confirmed: true});

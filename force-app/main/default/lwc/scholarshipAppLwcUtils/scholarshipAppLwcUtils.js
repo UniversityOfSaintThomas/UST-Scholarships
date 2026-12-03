@@ -83,3 +83,14 @@ export function setPageTitle(scholarshipName, pageLabel) {
     }
     document.title = `${parts.join(" - ")} | ${PAGE_TITLE_SUFFIX}`;
 }
+
+/**
+ * The classes for a help line under a field. The line turns red when the field has a problem, so the message that is
+ * always on the page doubles as the error message.
+ *
+ * @param {*} hasError Truthy when the field has a problem to report.
+ * @returns {string} The class attribute value.
+ */
+export function helpClass(hasError) {
+    return hasError ? "slds-form-element__help slds-text-color_error" : "slds-form-element__help";
+}

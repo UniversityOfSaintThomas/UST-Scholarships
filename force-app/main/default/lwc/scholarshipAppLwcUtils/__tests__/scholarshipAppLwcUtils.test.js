@@ -1,4 +1,16 @@
-import {countHtmlWords, countWords, hasText, reduceError, setPageTitle} from "../scholarshipAppLwcUtils";
+import {countHtmlWords, countWords, hasText, helpClass, reduceError, setPageTitle} from "../scholarshipAppLwcUtils";
+
+describe("helpClass", () => {
+    it("is the plain help style when there is no problem", () => {
+        expect(helpClass(undefined)).toBe("slds-form-element__help");
+        expect(helpClass("")).toBe("slds-form-element__help");
+    });
+
+    it("adds the error colour when there is a problem", () => {
+        expect(helpClass("This field is required.")).toBe("slds-form-element__help slds-text-color_error");
+        expect(helpClass(true)).toBe("slds-form-element__help slds-text-color_error");
+    });
+});
 
 describe("setPageTitle", () => {
     beforeEach(() => {

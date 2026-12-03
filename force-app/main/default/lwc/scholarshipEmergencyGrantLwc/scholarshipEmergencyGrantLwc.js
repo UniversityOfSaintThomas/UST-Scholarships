@@ -6,7 +6,7 @@ import saveAnswers from "@salesforce/apex/ScholarshipEmergencyGrantLwcController
 import submitApplication from "@salesforce/apex/ScholarshipEmergencyGrantLwcController.submitApplication";
 import attachDocuments from "@salesforce/apex/ScholarshipEmergencyGrantLwcController.attachDocuments";
 import deleteDocument from "@salesforce/apex/ScholarshipEmergencyGrantLwcController.deleteDocument";
-import {countWords, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
+import {countWords, helpClass, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 import {uploadHelpText} from "./documentHelpers";
 import {errorsFromInvalidFields, OTHER_EXPENSE, validateForSubmit} from "./emergencyGrantValidation";
 
@@ -90,11 +90,12 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
     }
 
     get displayQuestions() {
-        return this.questions.map((question) => ({
+        return this.questions.map((question, index) => ({
             ...question,
+            position: index + 1,
             label: `Answer to question ${question.questionNumber}`,
             wordCountLabel: `Word count: ${countWords(question.answer)}`,
-            errorText: this.submitErrors[`question:${question.questionNumber}`]
+            requiredClass: helpClass(this.submitErrors[`question:${question.questionNumber}`])
         }));
     }
 
@@ -110,12 +111,12 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
         return this.selectedExpenses.includes(OTHER_EXPENSE);
     }
 
-    get expensesError() {
-        return this.submitErrors.expenses;
+    get expensesHelpClass() {
+        return helpClass(this.submitErrors.expenses);
     }
 
-    get otherExpenseError() {
-        return this.submitErrors.expensesOther;
+    get otherExpenseHelpClass() {
+        return helpClass(this.submitErrors.expensesOther);
     }
 
     get displayDocuments() {
@@ -145,8 +146,8 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
         return !!this.completionStatementHtml;
     }
 
-    get signatureError() {
-        return this.submitErrors.signature;
+    get signatureHelpClass() {
+        return helpClass(this.submitErrors.signature);
     }
 
     get hasSubmitErrors() {

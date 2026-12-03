@@ -83,6 +83,11 @@ async function mountWith(data, sid = SID) {
 
 const q = (element, selector) => element.shadowRoot.querySelector(selector);
 const qAll = (element, selector) => Array.from(element.shadowRoot.querySelectorAll(selector));
+// A help line under a field turns red when the field has a problem.
+const isRed = (node) => node.classList.contains("slds-text-color_error");
+const isRedById = (element, dataId) => isRed(q(element, `[data-id="${dataId}"]`));
+const requiredHelps = (element) => qAll(element, '[data-id="question-required"]');
+
 
 function typeAnswer(element, questionNumber, value) {
     q(element, `lightning-textarea[data-question="${questionNumber}"]`).dispatchEvent(new CustomEvent("change", {detail: {value}}));
@@ -131,6 +136,14 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             expect(getPageData).toHaveBeenCalledWith({sid: SID});
             expect(q(element, '[data-id="heading"]').textContent).toBe("Emergency Grant");
             expect(mockNavigate).not.toHaveBeenCalled();
+        });
+
+        it("numbers the questions by their position on the page", async () => {
+            const element = await mountWith(openData());
+
+            const numbers = qAll(element, '[data-id="question-number"]').map((node) => node.textContent);
+
+            expect(numbers).toEqual(["1.", "2."]);
         });
 
         it("renders only the questions the scholarship has", async () => {
@@ -432,8 +445,9 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             await clickButton(element, "save-submit");
 
             expect(submitApplication).not.toHaveBeenCalled();
-            expect(qAll(element, '[data-id="question-error"]')).toHaveLength(2);
-            expect(q(element, '[data-id="expenses-error"]').textContent).toBe("Please select at least one expense.");
+            expect(requiredHelps(element).filter(isRed)).toHaveLength(2);
+            expect(isRedById(element, "expenses-required")).toBe(true);
+            expect(q(element, '[data-id="expenses-required"]').textContent).toBe("Select at least one expense.");
             expect(q(element, '[data-id="submit-summary"]')).not.toBeNull();
         });
 
@@ -445,7 +459,8 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             await clickButton(element, "save-submit");
 
             expect(submitApplication).not.toHaveBeenCalled();
-            expect(q(element, '[data-id="other-expense-error"]').textContent).toBe("Please describe the other expense.");
+            expect(isRedById(element, "other-expense-required")).toBe(true);
+            expect(q(element, '[data-id="other-expense-required"]').textContent).toBe("Please describe the other expense.");
         });
 
         it("asks for the initials when there is a completion statement", async () => {
@@ -455,17 +470,17 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             await clickButton(element, "save-submit");
 
             expect(submitApplication).not.toHaveBeenCalled();
-            expect(q(element, '[data-id="signature-error"]')).not.toBeNull();
+            expect(isRedById(element, "signature-required")).toBe(true);
         });
 
         it("clears an error once the field is fixed", async () => {
             const element = await mountWith(openData());
             await clickButton(element, "save-submit");
-            expect(q(element, '[data-id="expenses-error"]')).not.toBeNull();
+            expect(isRedById(element, "expenses-required")).toBe(true);
 
             await checkExpenses(element, ["Groceries"]);
 
-            expect(q(element, '[data-id="expenses-error"]')).toBeNull();
+            expect(isRedById(element, "expenses-required")).toBe(false);
         });
 
         it("submits a complete application and goes to the Complete page", async () => {
@@ -513,7 +528,7 @@ describe("c-scholarship-emergency-grant-lwc", () => {
 
             await clickButton(element, "save-submit");
 
-            expect(q(element, '[data-id="expenses-error"]')).not.toBeNull();
+            expect(isRedById(element, "expenses-required")).toBe(true);
             expect(q(element, '[data-id="save-error"]').textContent).toContain("at least one expense");
             expect(mockNavigate).not.toHaveBeenCalled();
         });

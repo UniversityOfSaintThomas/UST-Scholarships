@@ -35,7 +35,12 @@
 
                 <template for:each={displayQuestions} for:item="question">
                     <div key={question.questionNumber} class="slds-col slds-p-bottom_x-small slds-size_1-of-1" data-id="question">
-                        <lightning-formatted-rich-text value={question.promptHtml}></lightning-formatted-rich-text>
+                        <div class="question-row">
+                            <span class="slds-m-right_x-small" data-id="question-number">{question.position}.</span>
+                            <div class="slds-col">
+                                <lightning-formatted-rich-text value={question.promptHtml}></lightning-formatted-rich-text>
+                            </div>
+                        </div>
                         <lightning-textarea label={question.label}
                                             variant="label-hidden"
                                             value={question.answer}
@@ -43,12 +48,9 @@
                                             data-question={question.questionNumber}
                                             onchange={handleAnswerChange}></lightning-textarea>
                         <div class="slds-grid slds-grid_align-spread">
-                            <div class="slds-form-element__help">This field is required</div>
+                            <div class={question.requiredClass} data-id="question-required">This field is required</div>
                             <div class="slds-form-element__help" data-id="word-count">{question.wordCountLabel}</div>
                         </div>
-                        <template lwc:if={question.errorText}>
-                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="question-error">{question.errorText}</div>
-                        </template>
                     </div>
                 </template>
             </template>
@@ -62,10 +64,7 @@
                                               value={selectedExpenses}
                                               data-id="expenses-group"
                                               onchange={handleExpensesChange}></lightning-checkbox-group>
-                    <div class="slds-form-element__help">Select at least one expense.</div>
-                    <template lwc:if={expensesError}>
-                        <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="expenses-error">{expensesError}</div>
-                    </template>
+                    <div class={expensesHelpClass} data-id="expenses-required">Select at least one expense.</div>
 
                     <template lwc:if={showOtherExpense}>
                         <div class="slds-size_1-of-1 slds-size_6-of-12 slds-p-top_x-small">
@@ -75,10 +74,7 @@
                                              max-length="255"
                                              data-id="other-expense"
                                              onchange={handleOtherExpenseChange}></lightning-input>
-                            <div class="slds-form-element__help">Please describe the other expense.</div>
-                            <template lwc:if={otherExpenseError}>
-                                <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="other-expense-error">{otherExpenseError}</div>
-                            </template>
+                            <div class={otherExpenseHelpClass} data-id="other-expense-required">Please describe the other expense.</div>
                         </div>
                     </template>
                 </div>
@@ -132,10 +128,7 @@
                                          max-length="30"
                                          data-id="signature"
                                          onchange={handleSignatureChange}></lightning-input>
-                        <div class="slds-form-element__help">This field is required</div>
-                        <template lwc:if={signatureError}>
-                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="signature-error">{signatureError}</div>
-                        </template>
+                        <div class={signatureHelpClass} data-id="signature-required">This field is required</div>
                     </div>
                 </div>
             </template>

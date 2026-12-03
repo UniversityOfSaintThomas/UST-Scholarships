@@ -7,7 +7,7 @@ import attachEssayFile from "@salesforce/apex/ScholarshipAppPage2LwcController.a
 import deleteEssayFile from "@salesforce/apex/ScholarshipAppPage2LwcController.deleteEssayFile";
 import requestRecommendation from "@salesforce/apex/ScholarshipAppPage2LwcController.requestRecommendation";
 import submitApplication from "@salesforce/apex/ScholarshipAppPage2LwcController.submitApplication";
-import {countHtmlWords, countWords, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
+import {countHtmlWords, countWords, helpClass, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 import {allowedExtensionsText, DELIVERY_INPUT, DELIVERY_OPTIONS, DELIVERY_UPLOAD, initialDelivery} from "./essayHelpers";
 import {canRequestRecommendation} from "./recommenderHelpers";
 import {errorsFromInvalidFields, validateForSubmit} from "./submitValidation";
@@ -83,11 +83,12 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
     }
 
     get displayQuestions() {
-        return this.questions.map((question) => ({
+        return this.questions.map((question, index) => ({
             ...question,
+            position: index + 1,
             label: `Answer to question ${question.questionNumber}`,
             wordCountLabel: `Word count: ${countWords(question.answer)}`,
-            errorText: this.submitErrors[`question:${question.questionNumber}`]
+            requiredClass: helpClass(this.submitErrors[`question:${question.questionNumber}`])
         }));
     }
 
@@ -123,8 +124,8 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
                 isLocked,
                 requestDisabled: recommender.isBusy || !canRequestRecommendation(recommender.name, recommender.email),
                 sentText: `Recommendation request sent on ${recommender.requestedOn}.`,
-                nameError: this.submitErrors[`recommender:${recommender.recommenderNumber}:name`],
-                emailError: this.submitErrors[`recommender:${recommender.recommenderNumber}:email`]
+                nameHelpClass: helpClass(this.submitErrors[`recommender:${recommender.recommenderNumber}:name`]),
+                emailHelpClass: helpClass(this.submitErrors[`recommender:${recommender.recommenderNumber}:email`])
             };
         });
     }
@@ -133,8 +134,8 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
         return !!this.completionStatementHtml;
     }
 
-    get signatureError() {
-        return this.submitErrors.signature;
+    get signatureHelpClass() {
+        return helpClass(this.submitErrors.signature);
     }
 
     get hasSubmitErrors() {

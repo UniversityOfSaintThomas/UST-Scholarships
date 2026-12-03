@@ -65,10 +65,7 @@
                                          data-field="gpa"
                                          value={gpa}
                                          onchange={handleChange}></lightning-input>
-                        <div class="slds-form-element__help" data-id="gpa-help">Please enter a valid GPA (example 3.5).</div>
-                        <template lwc:if={gpaError}>
-                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="gpa-error">{gpaError}</div>
-                        </template>
+                        <div class={gpaHelpClass} data-id="gpa-help">Please enter a valid GPA (example 3.5).</div>
                     </div>
                 </div>
                 <div class="slds-p-vertical_x-small slds-size_1-of-1 slds-size_6-of-12">
@@ -79,10 +76,7 @@
                                          data-field="actSat"
                                          value={actSat}
                                          onchange={handleChange}></lightning-input>
-                        <div class="slds-form-element__help" data-id="actsat-help">Please enter a valid ACT/SAT score (example 27).</div>
-                        <template lwc:if={actSatError}>
-                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="actsat-error">{actSatError}</div>
-                        </template>
+                        <div class={actSatHelpClass} data-id="actsat-help">Please enter a valid ACT/SAT score (example 27).</div>
                     </div>
                 </div>
             </template>
@@ -94,10 +88,7 @@
                                      data-field="confirmed"
                                      checked={confirmed}
                                      onchange={handleChange}></lightning-input>
-                    <div class="slds-form-element__help">You must acknowledge you understand and meet the criteria outlined on this page to proceed. Signify this by checking the confirmation checkbox.</div>
-                    <template lwc:if={confirmedError}>
-                        <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="confirmed-error">{confirmedError}</div>
-                    </template>
+                    <div class={confirmedHelpClass} data-id="confirmed-help">You must acknowledge you understand and meet the criteria outlined on this page to proceed. Signify this by checking the confirmation checkbox.</div>
                 </div>
             </div>
 

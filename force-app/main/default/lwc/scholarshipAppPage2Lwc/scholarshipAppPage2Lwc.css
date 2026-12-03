@@ -20,3 +20,10 @@
 .submit-tooltip-wrapper:focus-within .submit-tooltip {
     opacity: 1;
 }
+
+/* The question number sits beside the first line of the question. Baseline alignment keeps the two on one line even
+   though the rich text puts its own margin above the first paragraph. */
+.question-row {
+    display: flex;
+    align-items: baseline;
+}

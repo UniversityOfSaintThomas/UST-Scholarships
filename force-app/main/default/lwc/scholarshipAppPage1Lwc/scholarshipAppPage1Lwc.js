@@ -4,7 +4,7 @@ import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getPageData from "@salesforce/apex/ScholarshipAppPage1LwcController.getPageData";
 import saveCriteria from "@salesforce/apex/ScholarshipAppPage1LwcController.saveCriteria";
 import {parseNumber, validateCriteria} from "./criteriaValidation";
-import {reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
+import {helpClass, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 
 // Values returned by ScholarshipAppLwcService.getAccessStatus()
 const STATUS_OPEN = "OPEN";
@@ -105,16 +105,16 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
         return `I confirm that I meet the eligibility criteria for the ${this.scholarshipName}.`;
     }
 
-    get gpaError() {
-        return this.fieldErrors.gpa;
+    get gpaHelpClass() {
+        return helpClass(this.fieldErrors.gpa);
     }
 
-    get actSatError() {
-        return this.fieldErrors.actSat;
+    get actSatHelpClass() {
+        return helpClass(this.fieldErrors.actSat);
     }
 
-    get confirmedError() {
-        return this.fieldErrors.confirmed;
+    get confirmedHelpClass() {
+        return helpClass(this.fieldErrors.confirmed);
     }
 
     get gpaWrapperClass() {

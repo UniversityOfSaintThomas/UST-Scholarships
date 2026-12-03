@@ -76,6 +76,11 @@ async function mountWith(data, sid = SID) {
 
 const q = (element, selector) => element.shadowRoot.querySelector(selector);
 const qAll = (element, selector) => Array.from(element.shadowRoot.querySelectorAll(selector));
+// The "This field is required" line under each question; it turns red when Save & Submit finds the question unanswered.
+const requiredHelps = (element) => qAll(element, '[data-id="question-required"]');
+const isRed = (node) => node.classList.contains("slds-text-color_error");
+const redRequiredHelps = (element) => requiredHelps(element).filter(isRed);
+
 
 function typeAnswer(element, questionNumber, value) {
     q(element, `lightning-textarea[data-question="${questionNumber}"]`).dispatchEvent(new CustomEvent("change", {detail: {value}}));
@@ -116,6 +121,14 @@ describe("c-scholarship-app-page2-lwc", () => {
             expect(getPageData).toHaveBeenCalledWith({sid: SID});
             expect(q(element, '[data-id="heading"]').textContent).toBe("Test Scholarship");
             expect(mockNavigate).not.toHaveBeenCalled();
+        });
+
+        it("numbers the questions by their position on the page, even when a question number is skipped", async () => {
+            const element = await mountWith(openData({questions: [question(1), question(3)]}));
+
+            const numbers = qAll(element, '[data-id="question-number"]').map((node) => node.textContent);
+
+            expect(numbers).toEqual(["1.", "2."]);
         });
 
         it("renders only the questions the scholarship has", async () => {
@@ -1295,9 +1308,12 @@ describe("c-scholarship-app-page2-lwc", () => {
 
                 expect(submitApplication).not.toHaveBeenCalled();
                 expect(mockNavigate).not.toHaveBeenCalled();
-                const errors = qAll(element, '[data-id="question-error"]');
+                // Only the unanswered question's existing "This field is required" line turns red.
+                expect(requiredHelps(element)).toHaveLength(2);
+                const errors = redRequiredHelps(element);
                 expect(errors).toHaveLength(1);
-                expect(errors[0].textContent).toBe("This field is required.");
+                expect(errors[0].textContent).toBe("This field is required");
+                expect(requiredHelps(element)[0]).toBe(errors[0]);
                 expect(q(element, '[data-id="submit-summary"]').textContent).toContain("Please complete the required fields shown above before submitting.");
             });
 
@@ -1337,16 +1353,19 @@ describe("c-scholarship-app-page2-lwc", () => {
 
                 await clickSubmit(element);
 
-                expect(qAll(element, '[data-id="recommender-name-error"]')).toHaveLength(1);
-                expect(qAll(element, '[data-id="recommender-email-error"]')).toHaveLength(1);
-                expect(q(element, '[data-id="recommender-name-error"]').textContent).toBe("This field is required.");
+                // Both recommenders show the lines; only the required one's are red.
+                expect(qAll(element, '[data-id="recommender-name-required"]')).toHaveLength(2);
+                expect(qAll(element, '[data-id="recommender-name-required"]').filter(isRed)).toHaveLength(1);
+                expect(qAll(element, '[data-id="recommender-email-required"]').filter(isRed)).toHaveLength(1);
+                expect(q(element, '[data-id="recommender-name-required"]').textContent).toBe("This field is required.");
 
                 typeRecommenderField(element, 1, "name", "Dr One");
                 typeRecommenderField(element, 1, "email", "not an email");
                 await flushPromises();
                 await clickSubmit(element);
-                expect(q(element, '[data-id="recommender-name-error"]')).toBeNull();
-                expect(q(element, '[data-id="recommender-email-error"]').textContent).toBe("Please enter a valid email address.");
+                expect(qAll(element, '[data-id="recommender-name-required"]').filter(isRed)).toHaveLength(0);
+                expect(qAll(element, '[data-id="recommender-email-required"]').filter(isRed)).toHaveLength(1);
+                expect(q(element, '[data-id="recommender-email-required"]').textContent).toBe("Please enter a valid email address.");
                 expect(submitApplication).not.toHaveBeenCalled();
             });
 
@@ -1355,7 +1374,8 @@ describe("c-scholarship-app-page2-lwc", () => {
 
                 await clickSubmit(element);
 
-                expect(q(element, '[data-id="signature-error"]').textContent).toBe("This field is required.");
+                expect(isRed(q(element, '[data-id="signature-required"]'))).toBe(true);
+                expect(q(element, '[data-id="signature-required"]').textContent).toBe("This field is required");
                 expect(submitApplication).not.toHaveBeenCalled();
             });
 
@@ -1372,15 +1392,15 @@ describe("c-scholarship-app-page2-lwc", () => {
                 typeRecommenderField(element, 1, "name", "Dr One");
                 typeRecommenderField(element, 1, "email", "one@example.com");
                 await flushPromises();
-                expect(q(element, '[data-id="question-error"]')).toBeNull();
-                expect(q(element, '[data-id="recommender-name-error"]')).toBeNull();
-                expect(q(element, '[data-id="recommender-email-error"]')).toBeNull();
-                expect(q(element, '[data-id="signature-error"]')).not.toBeNull();
+                expect(redRequiredHelps(element)).toHaveLength(0);
+                expect(qAll(element, '[data-id="recommender-name-required"]').filter(isRed)).toHaveLength(0);
+                expect(qAll(element, '[data-id="recommender-email-required"]').filter(isRed)).toHaveLength(0);
+                expect(isRed(q(element, '[data-id="signature-required"]'))).toBe(true);
                 expect(q(element, '[data-id="submit-summary"]')).not.toBeNull();
 
                 typeInitials(element, "AB");
                 await flushPromises();
-                expect(q(element, '[data-id="signature-error"]')).toBeNull();
+                expect(isRed(q(element, '[data-id="signature-required"]'))).toBe(false);
                 expect(q(element, '[data-id="submit-summary"]')).toBeNull();
             });
 
@@ -1402,11 +1422,11 @@ describe("c-scholarship-app-page2-lwc", () => {
                 saveAnswers.mockResolvedValue({success: true, status: "OPEN"});
                 const element = await mountWith(openData({questions: [question(1)]}));
                 await clickSubmit(element);
-                expect(q(element, '[data-id="question-error"]')).not.toBeNull();
+                expect(redRequiredHelps(element)).toHaveLength(1);
 
                 await clickButton(element, "save-finish-later");
 
-                expect(q(element, '[data-id="question-error"]')).toBeNull();
+                expect(redRequiredHelps(element)).toHaveLength(0);
                 expect(q(element, '[data-id="submit-summary"]')).toBeNull();
             });
         });
@@ -1425,7 +1445,7 @@ describe("c-scholarship-app-page2-lwc", () => {
                 await clickSubmit(element);
 
                 expect(submitApplication).toHaveBeenCalledTimes(1);
-                expect(q(element, '[data-id="question-error"]').textContent).toBe("This field is required.");
+                expect(redRequiredHelps(element)).toHaveLength(1);
                 expect(q(element, '[data-id="essay-error"]').textContent).toBe("Please upload your essay file or enter your essay.");
                 expect(q(element, '[data-id="save-error"]').textContent).toContain("Please answer question 1.");
                 expect(mockNavigate).not.toHaveBeenCalled();
