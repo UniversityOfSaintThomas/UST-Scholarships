@@ -3,7 +3,7 @@
     <apiVersion>66.0</apiVersion>
     <description>Page an outside recommender opens from the emailed link to submit a recommendation</description>
     <isExposed>true</isExposed>
-    <masterLabel>Scholarship Recommender</masterLabel>
+    <masterLabel>Scholarship App Recommender LWC</masterLabel>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

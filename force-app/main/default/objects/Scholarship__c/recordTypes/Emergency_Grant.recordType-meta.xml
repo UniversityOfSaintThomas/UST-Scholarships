@@ -345,15 +345,7 @@
     <picklistValues>
         <picklist>Citizenship_s__c</picklist>
         <values>
-            <fullName>Asylee%2FRefugee</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>International</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Other</fullName>
             <default>false</default>
         </values>
         <values>
@@ -366,10 +358,6 @@
         </values>
         <values>
             <fullName>U%2ES%2E Permanent Resident</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Visa Holder</fullName>
             <default>false</default>
         </values>
     </picklistValues>

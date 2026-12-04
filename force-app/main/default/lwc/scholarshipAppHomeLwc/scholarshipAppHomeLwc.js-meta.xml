@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>66.0</apiVersion>
-    <description>Scholarship home: heading, user line, Admissions Home link and eligible scholarship list</description>
+    <description>Scholarship app home: heading, user line, Admissions Home link and eligible scholarship list</description>
     <isExposed>true</isExposed>
-    <masterLabel>Scholarship Home</masterLabel>
+    <masterLabel>Scholarship App Home LWC</masterLabel>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>
