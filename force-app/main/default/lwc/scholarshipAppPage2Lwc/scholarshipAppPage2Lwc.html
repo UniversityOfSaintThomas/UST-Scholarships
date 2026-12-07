@@ -30,7 +30,7 @@
                 <h2 class="slds-text-heading_large" data-id="heading"><strong>{scholarshipName}</strong></h2>
             </div>
 
-            <div class="slds-col slds-p-top_x-small slds-size_1-of-1">
+            <div class="slds-col slds-p-top_x-small slds-p-bottom_x-small slds-size_1-of-1">
                 <h2 class="slds-text-heading_medium">Application Questions</h2>
             </div>
 
@@ -40,121 +40,131 @@
                         <span class="slds-m-right_x-small" data-id="question-number">{question.position}.</span>
                         <div class="slds-col">
                             <lightning-formatted-rich-text value={question.promptHtml}></lightning-formatted-rich-text>
+                            <lightning-textarea label={question.label}
+                                                variant="label-hidden"
+                                                value={question.answer}
+                                                max-length={question.maxLength}
+                                                data-question={question.questionNumber}
+                                                onchange={handleAnswerChange}></lightning-textarea>
+                            <div class="slds-grid slds-grid_align-spread">
+                                <div class={question.requiredClass} data-id="question-required">This field is required</div>
+                                <div class="slds-form-element__help" data-id="word-count">{question.wordCountLabel}</div>
+                            </div>
                         </div>
-                    </div>
-                    <lightning-textarea label={question.label}
-                                        variant="label-hidden"
-                                        value={question.answer}
-                                        max-length={question.maxLength}
-                                        data-question={question.questionNumber}
-                                        onchange={handleAnswerChange}></lightning-textarea>
-                    <div class="slds-grid slds-grid_align-spread">
-                        <div class={question.requiredClass} data-id="question-required">This field is required</div>
-                        <div class="slds-form-element__help" data-id="word-count">{question.wordCountLabel}</div>
                     </div>
                 </div>
             </template>
 
             <template for:each={displayEssays} for:item="essay">
                 <div key={essay.essayNumber} class="slds-col slds-p-top_x-small slds-p-bottom_x-small slds-size_1-of-1" data-id="essay">
-                    <lightning-formatted-rich-text value={essay.promptHtml}></lightning-formatted-rich-text>
+                    <div class="question-row">
+                        <span class="slds-m-right_x-small" data-id="essay-number">{essay.position}.</span>
+                        <div class="slds-col">
+                            <lightning-formatted-rich-text value={essay.promptHtml}></lightning-formatted-rich-text>
 
-                    <template lwc:if={essay.showDeliveryChoice}>
-                        <lightning-combobox label="I will enter my answer by:"
-                                            placeholder="--Select--"
-                                            options={deliveryOptions}
-                                            value={essay.delivery}
-                                            data-essay={essay.essayNumber}
-                                            data-id="essay-delivery"
-                                            onchange={handleDeliveryChange}></lightning-combobox>
-                    </template>
+                            <template lwc:if={essay.showDeliveryChoice}>
+                                <lightning-combobox label="I will enter my answer by:"
+                                                    placeholder="--Select--"
+                                                    options={deliveryOptions}
+                                                    value={essay.delivery}
+                                                    data-essay={essay.essayNumber}
+                                                    data-id="essay-delivery"
+                                                    onchange={handleDeliveryChange}></lightning-combobox>
+                            </template>
 
-                    <template lwc:if={essay.showUpload}>
-                        <div class="slds-p-vertical_x-small" data-id="essay-upload">
-                            <template lwc:if={essay.uploaded}>
-                                <p class="slds-text-body_regular slds-p-bottom_x-small" data-id="essay-uploaded">
-                                    <strong>{essay.uploadedFilename}</strong> has been uploaded to your application.
-                                </p>
-                                <lightning-button variant="neutral"
-                                                  label="Delete and re-upload"
-                                                  data-essay={essay.essayNumber}
-                                                  data-id="essay-delete"
-                                                  disabled={essay.isBusy}
-                                                  onclick={handleDeleteEssayFile}></lightning-button>
+                            <template lwc:if={essay.showUpload}>
+                                <div class="slds-p-vertical_x-small" data-id="essay-upload">
+                                    <template lwc:if={essay.uploaded}>
+                                        <p class="slds-text-body_regular slds-p-bottom_x-small" data-id="essay-uploaded">
+                                            <strong>{essay.uploadedFilename}</strong> has been uploaded to your application.
+                                        </p>
+                                        <lightning-button variant="neutral"
+                                                          label="Delete and re-upload"
+                                                          data-essay={essay.essayNumber}
+                                                          data-id="essay-delete"
+                                                          disabled={essay.isBusy}
+                                                          onclick={handleDeleteEssayFile}></lightning-button>
+                                    </template>
+                                    <template lwc:else>
+                                        <lightning-file-upload label={essay.label}
+                                                               name="essayFile"
+                                                               record-id={applicantId}
+                                                               accept={allowedExtensions}
+                                                               data-essay={essay.essayNumber}
+                                                               data-id="essay-file-upload"
+                                                               disabled={essay.isBusy}
+                                                               onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                                    </template>
+                                    <div class="slds-form-element__help" data-id="essay-upload-help">{uploadHelpText}</div>
+                                    <template lwc:if={essay.uploadError}>
+                                        <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="essay-upload-error">{essay.uploadError}</div>
+                                    </template>
+                                </div>
                             </template>
-                            <template lwc:else>
-                                <lightning-file-upload label={essay.label}
-                                                       name="essayFile"
-                                                       record-id={applicantId}
-                                                       accept={allowedExtensions}
-                                                       data-essay={essay.essayNumber}
-                                                       data-id="essay-file-upload"
-                                                       disabled={essay.isBusy}
-                                                       onuploadfinished={handleUploadFinished}></lightning-file-upload>
+
+                            <template lwc:if={essay.showInput}>
+                                <div class="slds-p-vertical_x-small" data-id="essay-input">
+                                    <lightning-input-rich-text label={essay.label}
+                                                               value={essay.answerHtml}
+                                                               data-essay={essay.essayNumber}
+                                                               data-id="essay-text"
+                                                               onchange={handleEssayChange}></lightning-input-rich-text>
+                                    <div class="slds-form-element__help" data-id="essay-word-count">{essay.wordCountLabel}</div>
+                                </div>
                             </template>
-                            <div class="slds-form-element__help" data-id="essay-upload-help">{uploadHelpText}</div>
-                            <template lwc:if={essay.uploadError}>
-                                <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="essay-upload-error">{essay.uploadError}</div>
+                            <template lwc:if={essay.errorText}>
+                                <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="essay-error">{essay.errorText}</div>
                             </template>
                         </div>
-                    </template>
-
-                    <template lwc:if={essay.showInput}>
-                        <div class="slds-p-vertical_x-small" data-id="essay-input">
-                            <lightning-input-rich-text label={essay.label}
-                                                       value={essay.answerHtml}
-                                                       data-essay={essay.essayNumber}
-                                                       data-id="essay-text"
-                                                       onchange={handleEssayChange}></lightning-input-rich-text>
-                            <div class="slds-form-element__help" data-id="essay-word-count">{essay.wordCountLabel}</div>
-                        </div>
-                    </template>
-                    <template lwc:if={essay.errorText}>
-                        <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="essay-error">{essay.errorText}</div>
-                    </template>
+                    </div>
                 </div>
             </template>
 
             <template for:each={displayRecommenders} for:item="recommender">
                 <div key={recommender.recommenderNumber} class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="recommender">
-                    <h3 class="slds-text-heading_medium" data-id="recommender-heading">{recommender.heading}</h3>
-                    <template lwc:if={recommender.hasDescription}>
-                        <lightning-formatted-rich-text value={recommender.descriptionHtml}></lightning-formatted-rich-text>
-                    </template>
-                    <lightning-input type="text"
-                                     label="Name"
-                                     value={recommender.name}
-                                     max-length="80"
-                                     disabled={recommender.isLocked}
-                                     data-recommender={recommender.recommenderNumber}
-                                     data-field="name"
-                                     data-id="recommender-name"
-                                     onchange={handleRecommenderChange}></lightning-input>
-                    <div class={recommender.nameHelpClass} data-id="recommender-name-required">This field is required.</div>
-                    <lightning-input type="email"
-                                     label="Email"
-                                     value={recommender.email}
-                                     disabled={recommender.isLocked}
-                                     data-recommender={recommender.recommenderNumber}
-                                     data-field="email"
-                                     data-id="recommender-email"
-                                     onchange={handleRecommenderChange}></lightning-input>
-                    <div class={recommender.emailHelpClass} data-id="recommender-email-required">Please enter a valid email address.</div>
-                    <div class="slds-p-vertical_small">
-                        <template lwc:if={recommender.isLocked}>
-                            <p class="slds-text-body_regular" data-id="recommender-sent">{recommender.sentText}</p>
-                        </template>
-                        <template lwc:else>
-                            <lightning-button variant="neutral"
-                                              label="Request Now"
-                                              disabled={recommender.requestDisabled}
-                                              data-recommender={recommender.recommenderNumber}
-                                              data-id="recommender-request"
-                                              onclick={handleRequestRecommendation}></lightning-button>
-                        </template>
-                        <template lwc:if={recommender.requestError}>
-                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="recommender-error">{recommender.requestError}</div>
-                        </template>
+                    <div class="question-row">
+                        <span class="slds-text-heading_medium slds-m-right_x-small" data-id="recommender-number">{recommender.position}.</span>
+                        <div class="slds-col">
+                            <h3 class="slds-text-heading_medium" data-id="recommender-heading">{recommender.heading}</h3>
+                            <template lwc:if={recommender.hasDescription}>
+                                <lightning-formatted-rich-text value={recommender.descriptionHtml}></lightning-formatted-rich-text>
+                            </template>
+                            <lightning-input type="text"
+                                             label="Name"
+                                             value={recommender.name}
+                                             max-length="80"
+                                             disabled={recommender.isLocked}
+                                             data-recommender={recommender.recommenderNumber}
+                                             data-field="name"
+                                             data-id="recommender-name"
+                                             onchange={handleRecommenderChange}></lightning-input>
+                            <div class={recommender.nameHelpClass} data-id="recommender-name-required">This field is required.</div>
+                            <lightning-input type="email"
+                                             label="Email"
+                                             value={recommender.email}
+                                             disabled={recommender.isLocked}
+                                             data-recommender={recommender.recommenderNumber}
+                                             data-field="email"
+                                             data-id="recommender-email"
+                                             onchange={handleRecommenderChange}></lightning-input>
+                            <div class={recommender.emailHelpClass} data-id="recommender-email-required">Please enter a valid email address.</div>
+                            <div class="slds-p-vertical_small">
+                                <template lwc:if={recommender.isLocked}>
+                                    <p class="slds-text-body_regular" data-id="recommender-sent">{recommender.sentText}</p>
+                                </template>
+                                <template lwc:else>
+                                    <lightning-button variant="neutral"
+                                                      label="Request Now"
+                                                      disabled={recommender.requestDisabled}
+                                                      data-recommender={recommender.recommenderNumber}
+                                                      data-id="recommender-request"
+                                                      onclick={handleRequestRecommendation}></lightning-button>
+                                </template>
+                                <template lwc:if={recommender.requestError}>
+                                    <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="recommender-error">{recommender.requestError}</div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </template>

@@ -146,6 +146,31 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             expect(numbers).toEqual(["1.", "2."]);
         });
 
+        it("asks which eligible expenses the applicant needs help with, next to its number", async () => {
+            const element = await mountWith(openData());
+
+            const prompt = q(element, '[data-id="expenses-prompt"]');
+            expect(prompt.textContent).toContain("Which type of eligible expense are you requesting assistance with if your grant is approved? (Select all that apply)");
+            expect(prompt.textContent).toContain("NON-ELIGIBLE EXPENSES: tuition and fees");
+            const group = q(element, 'lightning-checkbox-group[data-id="expenses-group"]');
+            expect(group.label).toContain("Which type of eligible expense");
+            expect(group.variant).toBe("label-hidden");
+        });
+
+        it("continues the numbering through the expenses and documents sections", async () => {
+            const element = await mountWith(openData({allowDocuments: true}));
+
+            expect(q(element, '[data-id="expenses-number"]').textContent).toBe("3.");
+            expect(q(element, '[data-id="documents-number"]').textContent).toBe("4.");
+        });
+
+        it("numbers the documents section next after the questions when there are no expense options", async () => {
+            const element = await mountWith(openData({expenseOptions: [], allowDocuments: true}));
+
+            expect(q(element, '[data-id="expenses-number"]')).toBeNull();
+            expect(q(element, '[data-id="documents-number"]').textContent).toBe("3.");
+        });
+
         it("renders only the questions the scholarship has", async () => {
             const element = await mountWith(openData());
 

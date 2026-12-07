@@ -29,7 +29,7 @@
             </div>
 
             <template lwc:if={hasQuestions}>
-                <div class="slds-col slds-p-top_x-small slds-size_1-of-1">
+                <div class="slds-col slds-p-top_x-small slds-p-bottom_x-small slds-size_1-of-1">
                     <h2 class="slds-text-heading_medium">Application Questions</h2>
                 </div>
 
@@ -39,17 +39,17 @@
                             <span class="slds-m-right_x-small" data-id="question-number">{question.position}.</span>
                             <div class="slds-col">
                                 <lightning-formatted-rich-text value={question.promptHtml}></lightning-formatted-rich-text>
+                                <lightning-textarea label={question.label}
+                                                    variant="label-hidden"
+                                                    value={question.answer}
+                                                    max-length={question.maxLength}
+                                                    data-question={question.questionNumber}
+                                                    onchange={handleAnswerChange}></lightning-textarea>
+                                <div class="slds-grid slds-grid_align-spread">
+                                    <div class={question.requiredClass} data-id="question-required">This field is required</div>
+                                    <div class="slds-form-element__help" data-id="word-count">{question.wordCountLabel}</div>
+                                </div>
                             </div>
-                        </div>
-                        <lightning-textarea label={question.label}
-                                            variant="label-hidden"
-                                            value={question.answer}
-                                            max-length={question.maxLength}
-                                            data-question={question.questionNumber}
-                                            onchange={handleAnswerChange}></lightning-textarea>
-                        <div class="slds-grid slds-grid_align-spread">
-                            <div class={question.requiredClass} data-id="question-required">This field is required</div>
-                            <div class="slds-form-element__help" data-id="word-count">{question.wordCountLabel}</div>
                         </div>
                     </div>
                 </template>
@@ -58,61 +58,75 @@
             <template lwc:if={hasExpenseOptions}>
                 <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="expenses">
                     <h2 class="slds-text-heading_medium">Eligible Expenses</h2>
-                    <lightning-checkbox-group name="expenses"
-                                              label="Select all of the expenses you need help with."
-                                              options={expenseCheckboxOptions}
-                                              value={selectedExpenses}
-                                              data-id="expenses-group"
-                                              onchange={handleExpensesChange}></lightning-checkbox-group>
-                    <div class={expensesHelpClass} data-id="expenses-required">Select at least one expense.</div>
+                    <div class="question-row slds-p-top_x-small">
+                        <span class="slds-m-right_x-small" data-id="expenses-number">{expensesPosition}.</span>
+                        <div class="slds-col">
+                            <div data-id="expenses-prompt">
+                                <div>Which type of eligible expense are you requesting assistance with if your grant is approved? (Select all that apply)</div>
+                                <div>NON-ELIGIBLE EXPENSES: tuition and fees</div>
+                            </div>
+                            <lightning-checkbox-group name="expenses"
+                                                      label="Which type of eligible expense are you requesting assistance with if your grant is approved? (Select all that apply) NON-ELIGIBLE EXPENSES: tuition and fees"
+                                                      variant="label-hidden"
+                                                      options={expenseCheckboxOptions}
+                                                      value={selectedExpenses}
+                                                      data-id="expenses-group"
+                                                      onchange={handleExpensesChange}></lightning-checkbox-group>
+                            <div class={expensesHelpClass} data-id="expenses-required">Select at least one expense.</div>
 
-                    <template lwc:if={showOtherExpense}>
-                        <div class="slds-size_1-of-1 slds-size_6-of-12 slds-p-top_x-small">
-                            <lightning-input type="text"
-                                             label="Other expense"
-                                             value={otherExpense}
-                                             max-length="255"
-                                             data-id="other-expense"
-                                             onchange={handleOtherExpenseChange}></lightning-input>
-                            <div class={otherExpenseHelpClass} data-id="other-expense-required">Please describe the other expense.</div>
+                            <template lwc:if={showOtherExpense}>
+                                <div class="slds-size_1-of-1 slds-size_6-of-12 slds-p-top_x-small">
+                                    <lightning-input type="text"
+                                                     label="Other expense"
+                                                     value={otherExpense}
+                                                     max-length="255"
+                                                     data-id="other-expense"
+                                                     onchange={handleOtherExpenseChange}></lightning-input>
+                                    <div class={otherExpenseHelpClass} data-id="other-expense-required">Please describe the other expense.</div>
+                                </div>
+                            </template>
                         </div>
-                    </template>
+                    </div>
                 </div>
             </template>
 
             <template lwc:if={allowDocuments}>
                 <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="documents">
                     <h2 class="slds-text-heading_medium">Supporting Documents</h2>
-
-                    <template lwc:if={hasDocuments}>
-                        <ul class="slds-p-vertical_x-small" data-id="document-list">
-                            <template for:each={displayDocuments} for:item="doc">
-                                <li key={doc.documentId} class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xx-small" data-id="document">
-                                    <span class="slds-m-right_small" data-id="document-name">{doc.filename}</span>
-                                    <lightning-button variant="neutral"
-                                                      label="Remove"
-                                                      disabled={doc.isBusy}
-                                                      data-document={doc.documentId}
-                                                      data-id="document-delete"
-                                                      onclick={handleDeleteDocument}></lightning-button>
-                                </li>
+                    <div class="question-row">
+                        <span class="slds-m-right_x-small" data-id="documents-number">{documentsPosition}.</span>
+                        <div class="slds-col">
+                            <template lwc:if={hasDocuments}>
+                                <ul class="slds-p-vertical_x-small" data-id="document-list">
+                                    <template for:each={displayDocuments} for:item="doc">
+                                        <li key={doc.documentId} class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xx-small" data-id="document">
+                                            <span class="slds-m-right_small" data-id="document-name">{doc.filename}</span>
+                                            <lightning-button variant="neutral"
+                                                              label="Remove"
+                                                              disabled={doc.isBusy}
+                                                              data-document={doc.documentId}
+                                                              data-id="document-delete"
+                                                              onclick={handleDeleteDocument}></lightning-button>
+                                        </li>
+                                    </template>
+                                </ul>
                             </template>
-                        </ul>
-                    </template>
 
-                    <div class="slds-p-vertical_x-small" data-id="document-upload">
-                        <lightning-file-upload label="Upload documents"
-                                               name="documentFile"
-                                               record-id={applicantId}
-                                               accept={allowedExtensions}
-                                               multiple
-                                               disabled={uploadDisabled}
-                                               data-id="document-file-upload"
-                                               onuploadfinished={handleUploadFinished}></lightning-file-upload>
-                        <div class="slds-form-element__help" data-id="document-help">{documentHelpText}</div>
-                        <template lwc:if={uploadError}>
-                            <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="document-error">{uploadError}</div>
-                        </template>
+                            <div class="slds-p-vertical_x-small" data-id="document-upload">
+                                <lightning-file-upload label="Upload documents"
+                                                       name="documentFile"
+                                                       record-id={applicantId}
+                                                       accept={allowedExtensions}
+                                                       multiple
+                                                       disabled={uploadDisabled}
+                                                       data-id="document-file-upload"
+                                                       onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                                <div class="slds-form-element__help" data-id="document-help">{documentHelpText}</div>
+                                <template lwc:if={uploadError}>
+                                    <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="document-error">{uploadError}</div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </template>

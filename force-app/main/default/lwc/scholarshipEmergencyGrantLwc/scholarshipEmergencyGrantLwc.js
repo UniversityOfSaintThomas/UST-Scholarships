@@ -103,6 +103,15 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
         return this.expenseOptions.length > 0;
     }
 
+    // The sections after the questions carry on the numbering.
+    get expensesPosition() {
+        return this.questions.length + 1;
+    }
+
+    get documentsPosition() {
+        return this.questions.length + (this.hasExpenseOptions ? 1 : 0) + 1;
+    }
+
     get expenseCheckboxOptions() {
         return this.expenseOptions.map((option) => ({label: option, value: option}));
     }

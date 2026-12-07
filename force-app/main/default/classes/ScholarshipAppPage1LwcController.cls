@@ -240,7 +240,7 @@ public with sharing class ScholarshipAppPage1LwcController {
                 FROM RecordType
                 WHERE SobjectType = 'Scholarship__c'
                 AND Id = :scholarship.RecordTypeId
-                AND DeveloperName IN ('Graduate_Scholarship', 'Scholarship', 'Signature_Programs')
+                AND DeveloperName IN ('Graduate_Scholarship', 'Scholarship', 'Signature_Programs', 'Emergency_Grant')
         ];
         if (scholarshipType.isEmpty()) {
             return warnings;

@@ -273,6 +273,8 @@ public with sharing class ScholarshipAppLwcService {
                     FROM Scholarship_Applicant__c
                     WHERE Contact__c = :contactId
                     AND Scholarship__c = :scholarshipRecordId
+                    ORDER BY Scholarship_Date_Started__c ASC NULLS LAST, CreatedDate ASC
+                    LIMIT 1
             ];
             return applicants.isEmpty() ? new Scholarship_Applicant__c() : applicants[0];
         }

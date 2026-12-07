@@ -131,6 +131,23 @@ describe("c-scholarship-app-page2-lwc", () => {
             expect(numbers).toEqual(["1.", "2."]);
         });
 
+        it("continues the numbering through the essays and recommenders", async () => {
+            const element = await mountWith(openData({
+                questions: [question(1), question(3)],
+                essays: [{essayNumber: 1, promptHtml: "<p>Essay 1</p>", allowUpload: false, answerHtml: null, uploaded: false, uploadedFilename: null}],
+                recommenders: [
+                    {recommenderNumber: 1, required: true, descriptionHtml: null, name: null, email: null, requestedOn: null},
+                    {recommenderNumber: 2, required: false, descriptionHtml: null, name: null, email: null, requestedOn: null}
+                ]
+            }));
+
+            const texts = (selector) => qAll(element, selector).map((node) => node.textContent);
+
+            expect(texts('[data-id="question-number"]')).toEqual(["1.", "2."]);
+            expect(texts('[data-id="essay-number"]')).toEqual(["3."]);
+            expect(texts('[data-id="recommender-number"]')).toEqual(["4.", "5."]);
+        });
+
         it("renders only the questions the scholarship has", async () => {
             const element = await mountWith(openData({questions: [question(1), question(3)]}));
 

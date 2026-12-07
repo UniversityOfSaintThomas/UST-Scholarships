@@ -101,8 +101,10 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
     }
 
     get displayEssays() {
-        return this.essays.map((essay) => ({
+        return this.essays.map((essay, index) => ({
             ...essay,
+            // Numbering carries on from the questions.
+            position: this.questions.length + index + 1,
             label: `Essay ${essay.essayNumber}`,
             wordCountLabel: `Word count: ${countHtmlWords(essay.answerHtml)}`,
             // Only essays that allow uploads offer the choice; the others are always typed.
@@ -114,11 +116,13 @@ export default class ScholarshipAppPage2Lwc extends NavigationMixin(LightningEle
     }
 
     get displayRecommenders() {
-        return this.recommenders.map((recommender) => {
+        return this.recommenders.map((recommender, index) => {
             // Once the request was sent the name and email are locked, as on the VF page.
             const isLocked = !!recommender.requestedOn;
             return {
                 ...recommender,
+                // Numbering carries on from the questions and essays.
+                position: this.questions.length + this.essays.length + index + 1,
                 heading: `Recommendation ${recommender.recommenderNumber}${recommender.required ? "" : " (Optional)"}`,
                 hasDescription: !!recommender.descriptionHtml,
                 isLocked,
