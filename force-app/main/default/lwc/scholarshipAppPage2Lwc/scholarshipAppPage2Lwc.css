@@ -1,3 +1,16 @@
+/*strong {*/
+/*    color: #510c76 !important;*/
+/*}*/
+
+/*.delivery-label {*/
+/*    color: #510c76;*/
+/*    display: block;*/
+/*}*/
+
+.color-label {
+    color: #510c76;
+}
+
 /* Tooltip on the Save & Submit button. The text stays in the page (only faded out), so screen readers still read it. */
 .submit-tooltip-wrapper {
     position: relative;

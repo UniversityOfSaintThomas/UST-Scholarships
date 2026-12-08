@@ -3,15 +3,20 @@
  * instead of Page 2 of the scholarship application.
  *
  * It covers the application questions (Question_1..8), the eligible expenses the applicant checks (with a
- * free text value for "Other") and, when the scholarship allows it, up to 10 supporting documents. Save & Submit
- * validates the whole application, marks it complete and sends the confirmation email.
+ * free text value for "Other"), when the scholarship allows it up to 10 supporting documents, and up to three
+ * dates and times the applicant is available for a follow-up meeting. Save & Submit validates the whole
+ * application, marks it complete and sends the confirmation email.
  *
  * Page 1 has already created the applicant and recorded the criteria confirmation, so every method here passes
  * the same gates as Page 2: the scholarship is open, the running user's applicant exists with the criteria
  * confirmed, and the scholarship's record type is Emergency Grant. The scholarship id (the "sid" URL parameter)
  * is passed in explicitly and the applicant's Contact is always derived on the server from the running user.
- * Only the answer, expenses, initials and completion fields are written, so nothing else on the applicant
- * record can be overwritten.
+ * Only the answer, expenses, meeting dates, initials and completion fields are written, so nothing else on the
+ * applicant record can be overwritten.
+ *
+ * Meeting dates are always shown and stored in Central Time (America/Chicago), one per line, for example
+ * "12/15/2026 10:00 AM CST" (or "CDT" during daylight saving time). The abbreviation makes each line an exact
+ * moment, so it can be parsed back to fill in the date and time pickers when the applicant returns.
  *
  * Documents are Salesforce Files (ContentVersion/ContentDocumentLink) uploaded by lightning-file-upload straight
  * onto the applicant record. The server renames each accepted file's title to start with "EmergencyGrantDoc_"
@@ -45,6 +50,12 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
     @TestVisible private static final String DOCUMENT_PREFIX = 'EmergencyGrantDoc_';
     // "\_" is a literal underscore in LIKE.
     private static final String DOCUMENT_TITLE_PATTERN = 'EmergencyGrantDoc\\_%';
+
+    // The number of date and time pickers for the follow-up meeting.
+    @TestVisible private static final Integer MEETING_DATE_COUNT = 3;
+    private static final String CENTRAL_TIME_ZONE = 'America/Chicago';
+    // One saved meeting date, as written by formatMeetingDate: "12/15/2026 10:00 AM CST".
+    private static final Pattern MEETING_DATE_PATTERN = Pattern.compile('^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{1,2}):(\\d{2}) (AM|PM) (CST|CDT)$');
 
     @TestVisible private static final List<String> ALLOWED_FILE_EXTENSIONS = new List<String>{
             'pdf', 'doc', 'docx', 'txt', 'rtf', 'jpg', 'jpeg', 'png'
@@ -86,6 +97,8 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
         @AuraEnabled public String completionStatementHtml;
         // The initials the applicant already saved.
         @AuraEnabled public String signature;
+        // The saved meeting dates as ISO 8601 UTC strings, the format lightning-input type="datetime" uses.
+        @AuraEnabled public List<String> meetingDates = new List<String>();
     }
 
     public class SaveResult {
@@ -143,11 +156,14 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
      * @param otherExpense The text typed next to "Other". Only kept while "Other" is checked.
      * @param signature The applicant's initials, or null to leave them as they are. Ignored when the scholarship
      *                  has no completion statement.
+     * @param meetingDates Up to three ISO 8601 date and time values for a follow-up meeting (blank entries are
+     *                     skipped), or null to leave the saved ones as they are.
      * @return Whether the save succeeded, the access status, and a message when it did not.
      */
     @AuraEnabled(cacheable=false)
-    public static SaveResult saveAnswers(String sid, Map<String, String> answers, List<String> expenses, String otherExpense, String signature) {
-        return saveAnswersForContact(sid, answers, expenses, otherExpense, signature,
+    public static SaveResult saveAnswers(String sid, Map<String, String> answers, List<String> expenses, String otherExpense, String signature,
+            List<String> meetingDates) {
+        return saveAnswersForContact(sid, answers, expenses, otherExpense, signature, meetingDates,
                 ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
@@ -162,11 +178,13 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
      * @param expenses The checked expense values.
      * @param otherExpense The text typed next to "Other".
      * @param signature The applicant's initials.
+     * @param meetingDates Up to three ISO 8601 date and time values for a follow-up meeting. Optional.
      * @return Whether the application was submitted, the fields to highlight when it is incomplete, and a message when it was not submitted.
      */
     @AuraEnabled(cacheable=false)
-    public static SaveResult submitApplication(String sid, Map<String, String> answers, List<String> expenses, String otherExpense, String signature) {
-        return submitApplicationForContact(sid, answers, expenses, otherExpense, signature,
+    public static SaveResult submitApplication(String sid, Map<String, String> answers, List<String> expenses, String otherExpense, String signature,
+            List<String> meetingDates) {
+        return submitApplicationForContact(sid, answers, expenses, otherExpense, signature, meetingDates,
                 ScholarshipAppLwcService.getActiveContactId(), ScholarshipAppLwcService.getAccessStatus(sid));
     }
 
@@ -244,6 +262,10 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
         data.selectedExpenses = saved.selected;
         data.otherExpense = saved.other;
 
+        for (Datetime meetingDate : parseMeetingDates(applicant.Emergency_Grant_Meeting_Dates__c)) {
+            data.meetingDates.add(meetingDate.formatGmt('yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\''));
+        }
+
         data.allowDocuments = allowsDocuments(scholarship);
         if (data.allowDocuments) {
             for (String extension : ALLOWED_FILE_EXTENSIONS) {
@@ -261,7 +283,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
 
     @TestVisible
     private static SaveResult saveAnswersForContact(String sid, Map<String, String> answers, List<String> expenses, String otherExpense,
-            String signature, Id contactId, ScholarshipAppLwcService.AccessResult access) {
+            String signature, List<String> meetingDates, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         SaveResult result = new SaveResult();
         RequestContext context = openContext(sid, contactId, access, result);
         if (context == null) {
@@ -316,6 +338,25 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
             }
         }
 
+        // Null leaves the saved meeting dates as they are.
+        if (meetingDates != null) {
+            List<String> lines = new List<String>();
+            Integer count = Math.min(meetingDates.size(), MEETING_DATE_COUNT);
+            for (Integer i = 0; i < count; i++) {
+                if (String.isBlank(meetingDates[i])) {
+                    continue;
+                }
+                Datetime meetingDate = parseIsoDatetime(meetingDates[i]);
+                if (meetingDate == null) {
+                    errors.add('Meeting date ' + (i + 1) + ' is not a valid date and time.');
+                } else {
+                    lines.add(formatMeetingDate(meetingDate));
+                }
+            }
+            toUpdate.Emergency_Grant_Meeting_Dates__c = lines.isEmpty() ? null : String.join(lines, '\n');
+            hasChanges = true;
+        }
+
         // Answers were sent but none belong to this scholarship: report it instead of silently saving nothing.
         if (!submitted.isEmpty() && recognizedAnswers == 0) {
             result.message = 'Your answers could not be saved. Please refresh the page and try again.';
@@ -342,9 +383,9 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
 
     @TestVisible
     private static SaveResult submitApplicationForContact(String sid, Map<String, String> answers, List<String> expenses, String otherExpense,
-            String signature, Id contactId, ScholarshipAppLwcService.AccessResult access) {
+            String signature, List<String> meetingDates, Id contactId, ScholarshipAppLwcService.AccessResult access) {
         // Save first, exactly as Save & Finish Later does, so the applicant's work is kept even if the application is incomplete.
-        SaveResult result = saveAnswersForContact(sid, answers, expenses, otherExpense, signature, contactId, access);
+        SaveResult result = saveAnswersForContact(sid, answers, expenses, otherExpense, signature, meetingDates, contactId, access);
         if (!result.success) {
             return result;
         }
@@ -736,6 +777,89 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
             return null;
         }
         return trimToNull(value.replaceAll('[\\r\\n]+', ' ').replace(';', ','));
+    }
+
+    /**
+     * A meeting date as it is saved: the Central Time wall clock time with "CST" or "CDT", for example
+     * "12/15/2026 10:00 AM CST". Seconds are dropped.
+     *
+     * @param moment The moment the applicant picked.
+     * @return The text to save.
+     */
+    @TestVisible
+    private static String formatMeetingDate(Datetime moment) {
+        Integer offsetMillis = TimeZone.getTimeZone(CENTRAL_TIME_ZONE).getOffset(moment);
+        // The Central wall clock time, read with the GMT methods so the running user's time zone plays no part.
+        Datetime wallClock = moment.addSeconds(offsetMillis / 1000);
+        Integer hour = wallClock.hourGmt();
+        Integer hour12 = Math.mod(hour, 12) == 0 ? 12 : Math.mod(hour, 12);
+        // Built by hand rather than with the "a" and "z" patterns, whose text can depend on the user's locale.
+        return wallClock.formatGmt('MM/dd/yyyy') + ' ' + hour12 + ':' + wallClock.formatGmt('mm')
+                + (hour < 12 ? ' AM ' : ' PM ') + (offsetMillis == -5 * 3600000 ? 'CDT' : 'CST');
+    }
+
+    /**
+     * Reads one saved meeting date back into the moment it stands for.
+     *
+     * @param text One line written by formatMeetingDate.
+     * @return The moment, or null when the text is not in that format.
+     */
+    @TestVisible
+    private static Datetime parseMeetingDate(String text) {
+        if (String.isBlank(text)) {
+            return null;
+        }
+        Matcher match = MEETING_DATE_PATTERN.matcher(text.trim());
+        if (!match.matches()) {
+            return null;
+        }
+        Integer month = Integer.valueOf(match.group(1));
+        Integer day = Integer.valueOf(match.group(2));
+        Integer year = Integer.valueOf(match.group(3));
+        Integer hour = Integer.valueOf(match.group(4));
+        Integer minute = Integer.valueOf(match.group(5));
+        if (month < 1 || month > 12 || day < 1 || day > Date.daysInMonth(year, month) || hour < 1 || hour > 12 || minute > 59) {
+            return null;
+        }
+        Integer hour24 = Math.mod(hour, 12) + (match.group(6) == 'PM' ? 12 : 0);
+        Integer offsetHours = match.group(7) == 'CDT' ? -5 : -6;
+        return Datetime.newInstanceGmt(year, month, day, hour24, minute, 0).addHours(-offsetHours);
+    }
+
+    /**
+     * The saved meeting dates, in the order they were saved. Lines that cannot be read are skipped.
+     *
+     * @param stored The saved text, one meeting date per line.
+     * @return The moments, at most MEETING_DATE_COUNT of them.
+     */
+    @TestVisible
+    private static List<Datetime> parseMeetingDates(String stored) {
+        List<Datetime> meetingDates = new List<Datetime>();
+        if (String.isBlank(stored)) {
+            return meetingDates;
+        }
+        for (String line : stored.split('\\r?\\n')) {
+            Datetime meetingDate = parseMeetingDate(line);
+            if (meetingDate != null && meetingDates.size() < MEETING_DATE_COUNT) {
+                meetingDates.add(meetingDate);
+            }
+        }
+        return meetingDates;
+    }
+
+    /**
+     * Reads a date and time sent by lightning-input type="datetime", such as "2026-12-15T16:00:00.000Z".
+     *
+     * @param value The ISO 8601 text.
+     * @return The moment, or null when the text is not a valid ISO 8601 date and time.
+     */
+    @TestVisible
+    private static Datetime parseIsoDatetime(String value) {
+        try {
+            return (Datetime) JSON.deserialize(JSON.serialize(value.trim()), Datetime.class);
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     /**

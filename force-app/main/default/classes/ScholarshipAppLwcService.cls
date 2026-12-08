@@ -269,7 +269,7 @@ public with sharing class ScholarshipAppLwcService {
                             Recommender_Email__c, Recommender_Name__c, Scholarship_Complete__c, Scholarship__c, Signature__c, Scholarship_Status__c,
                             Essay_1_Uploaded_Orig_Filename__c, Essay_2_Uploaded_Orig_Filename__c, Scholarship_Date_Started__c, Scholarship_Date_Submitted__c,
                             Recommendation2_Request_Date__c, Recommendation_Request_Date__c, Contact__c, Recommendation_Link__c, Recommendation_Link_2__c,
-                            Emergency_Grant_Eligible_Expenses__c, Contact__r.Name, Contact__r.Email
+                            Emergency_Grant_Eligible_Expenses__c, Emergency_Grant_Meeting_Dates__c, Contact__r.Name, Contact__r.Email
                     FROM Scholarship_Applicant__c
                     WHERE Contact__c = :contactId
                     AND Scholarship__c = :scholarshipRecordId

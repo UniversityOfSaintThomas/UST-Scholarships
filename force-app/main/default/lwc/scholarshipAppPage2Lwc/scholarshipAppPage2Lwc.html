@@ -27,7 +27,7 @@
     <template lwc:if={hasData}>
         <div class="slds-grid slds-wrap">
             <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1">
-                <h2 class="slds-text-heading_large" data-id="heading"><strong>{scholarshipName}</strong></h2>
+                <h2 class="slds-text-heading_large color-label" data-id="heading"><strong>{scholarshipName}</strong></h2>
             </div>
 
             <div class="slds-col slds-p-top_x-small slds-p-bottom_x-small slds-size_1-of-1">
@@ -35,7 +35,7 @@
             </div>
 
             <template for:each={displayQuestions} for:item="question">
-                <div key={question.questionNumber} class="slds-col slds-p-bottom_x-small slds-size_1-of-1" data-id="question">
+                <div key={question.questionNumber} class="slds-col slds-p-bottom_medium slds-size_1-of-1" data-id="question">
                     <div class="question-row">
                         <span class="slds-m-right_x-small" data-id="question-number">{question.position}.</span>
                         <div class="slds-col">
@@ -56,14 +56,20 @@
             </template>
 
             <template for:each={displayEssays} for:item="essay">
-                <div key={essay.essayNumber} class="slds-col slds-p-top_x-small slds-p-bottom_x-small slds-size_1-of-1" data-id="essay">
+                <div key={essay.essayNumber} class="slds-col slds-p-top_x-small slds-p-bottom_medium slds-size_1-of-1" data-id="essay">
                     <div class="question-row">
                         <span class="slds-m-right_x-small" data-id="essay-number">{essay.position}.</span>
                         <div class="slds-col">
                             <lightning-formatted-rich-text value={essay.promptHtml}></lightning-formatted-rich-text>
 
                             <template lwc:if={essay.showDeliveryChoice}>
+                                <div>
+                                    <span class="slds-form-element__label color-label">
+                                        I will enter my answer by:
+                                    </span>
+                                </div>
                                 <lightning-combobox label="I will enter my answer by:"
+                                                    variant="label-hidden"
                                                     placeholder="--Select--"
                                                     options={deliveryOptions}
                                                     value={essay.delivery}
@@ -121,7 +127,7 @@
             </template>
 
             <template for:each={displayRecommenders} for:item="recommender">
-                <div key={recommender.recommenderNumber} class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="recommender">
+                <div key={recommender.recommenderNumber} class="slds-col slds-p-top_x-small slds-p-bottom_medium slds-size_1-of-1" data-id="recommender">
                     <div class="question-row">
                         <span class="slds-text-heading_medium slds-m-right_x-small" data-id="recommender-number">{recommender.position}.</span>
                         <div class="slds-col">

@@ -18,6 +18,9 @@ const STATUS_NOT_YET_OPEN = "NOT_YET_OPEN";
 const STATUS_CRITERIA_REQUIRED = "CRITERIA_REQUIRED";
 const STATUS_NOT_EMERGENCY_GRANT = "NOT_EMERGENCY_GRANT";
 
+// The number of date and time pickers for the follow-up meeting.
+const MEETING_DATE_COUNT = 3;
+
 // Same wording as the inline confirmation (without its bold "Saved:" lead-in, which is the toast title).
 const SAVED_MESSAGE = "Your scholarship application has been saved and you can return to it at any time. " +
     "Your scholarship will not be submitted until you click “Save & Submit” below.";
@@ -30,6 +33,8 @@ const SAVED_MESSAGE = "Your scholarship application has been saved and you can r
  * stored by lightning-file-upload on the applicant record, then confirmed with the server, which checks each file
  * and enforces the limit. Save & Submit checks the application in the browser first (emergencyGrantValidation.js),
  * and the server checks it again before marking the application complete.
+ * The applicant can also pick up to three dates and times for a follow-up meeting. The pickers always show Central
+ * Time; the server saves the dates as Central Time text and sends them back as ISO 8601 values to fill the pickers.
  */
 export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(LightningElement) {
 
@@ -60,6 +65,8 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
     uploadError = "";
     saveConfirmed = false;
     signature = "";
+    // ISO 8601 UTC values from the pickers, one per slot; null for an empty slot.
+    meetingDates = Array(MEETING_DATE_COUNT).fill(null);
     completionStatementHtml = "";
     // Problems found by Save & Submit, keyed like the server names fields, for example "question:1" or "expenses".
     submitErrors = {};
@@ -110,6 +117,18 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
 
     get documentsPosition() {
         return this.questions.length + (this.hasExpenseOptions ? 1 : 0) + 1;
+    }
+
+    get meetingDatesPosition() {
+        return this.documentsPosition + (this.allowDocuments ? 1 : 0);
+    }
+
+    get displayMeetingDates() {
+        return this.meetingDates.map((value, index) => ({
+            slot: index + 1,
+            label: `Date and Time ${index + 1}`,
+            value
+        }));
     }
 
     get expenseCheckboxOptions() {
@@ -198,6 +217,8 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
             this.documents = data.documents || [];
             this.completionStatementHtml = data.completionStatementHtml || "";
             this.signature = data.signature || "";
+            const savedDates = data.meetingDates || [];
+            this.meetingDates = Array.from({length: MEETING_DATE_COUNT}, (_, index) => savedDates[index] || null);
             this.submitErrors = {};
         } catch (error) {
             this.loadError = reduceError(error);
@@ -236,6 +257,14 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
     handleSignatureChange(event) {
         this.signature = event.detail.value;
         this.clearSubmitErrors("signature");
+        this.saveConfirmed = false;
+    }
+
+    handleMeetingDateChange(event) {
+        const index = Number(event.target.dataset.slot) - 1;
+        const meetingDates = [...this.meetingDates];
+        meetingDates[index] = event.detail.value || null;
+        this.meetingDates = meetingDates;
         this.saveConfirmed = false;
     }
 
@@ -316,7 +345,8 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
      * What Save & Finish Later and Save & Submit send to the server; see
      * ScholarshipEmergencyGrantLwcController.saveAnswers().
      *
-     * @returns {{sid: string, answers: Object, expenses: string[], otherExpense: string, signature: (string|undefined)}}
+     * @returns {{sid: string, answers: Object, expenses: string[], otherExpense: string, meetingDates: string[],
+     *          signature: (string|undefined)}}
      *          The initials are only included when the scholarship has a completion statement.
      */
     buildSavePayload() {
@@ -328,7 +358,8 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
             sid: this.sid,
             answers,
             expenses: this.selectedExpenses,
-            otherExpense: this.showOtherExpense ? this.otherExpense : null
+            otherExpense: this.showOtherExpense ? this.otherExpense : null,
+            meetingDates: this.meetingDates
         };
         if (this.hasCompletionStatement) {
             payload.signature = this.signature;

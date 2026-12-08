@@ -103,6 +103,11 @@ async function typeOther(element, value) {
     await flushPromises();
 }
 
+async function pickMeetingDate(element, slot, value) {
+    q(element, `lightning-input[data-id="meeting-date"][data-slot="${slot}"]`).dispatchEvent(new CustomEvent("change", {detail: {value}}));
+    await flushPromises();
+}
+
 async function clickButton(element, id) {
     q(element, `lightning-button[data-id="${id}"]`).click();
     await flushPromises();
@@ -394,6 +399,47 @@ describe("c-scholarship-emergency-grant-lwc", () => {
         });
     });
 
+    describe("meeting dates", () => {
+        it("asks for three dates and times in Central Time, numbered after the documents", async () => {
+            const element = await mountWith(openData({allowDocuments: true}));
+
+            expect(q(element, '[data-id="meeting-dates-prompt"]').textContent).toContain("All times are in Central Time.");
+            expect(q(element, '[data-id="meeting-dates-number"]').textContent).toBe("5.");
+            const pickers = qAll(element, 'lightning-input[data-id="meeting-date"]');
+            expect(pickers.map((picker) => picker.label)).toEqual(["Date and Time 1", "Date and Time 2", "Date and Time 3"]);
+            expect(qAll(element, '[data-id="meeting-date-number"]').map((node) => node.textContent)).toEqual(["1.", "2.", "3."]);
+            pickers.forEach((picker) => {
+                expect(picker.type).toBe("datetime");
+                expect(picker.timezone).toBe("America/Chicago");
+                expect(picker.variant).toBe("label-hidden");
+            });
+        });
+
+        it("numbers the section right after the expenses when documents are not allowed", async () => {
+            const element = await mountWith(openData({allowDocuments: false}));
+
+            expect(q(element, '[data-id="meeting-dates-number"]').textContent).toBe("4.");
+        });
+
+        it("fills the pickers with the saved dates", async () => {
+            const element = await mountWith(openData({meetingDates: ["2026-12-15T16:00:00.000Z"]}));
+
+            const values = qAll(element, 'lightning-input[data-id="meeting-date"]').map((picker) => picker.value);
+            expect(values).toEqual(["2026-12-15T16:00:00.000Z", null, null]);
+        });
+
+        it("sends the picked dates on save and treats a cleared picker as empty", async () => {
+            saveAnswers.mockResolvedValue({success: true, status: "OPEN"});
+            const element = await mountWith(openData({meetingDates: ["2026-12-15T16:00:00.000Z"]}));
+
+            await pickMeetingDate(element, 3, "2026-12-17T20:30:00.000Z");
+            await pickMeetingDate(element, 1, "");
+            await clickButton(element, "save-finish-later");
+
+            expect(saveAnswers.mock.calls[0][0].meetingDates).toEqual([null, null, "2026-12-17T20:30:00.000Z"]);
+        });
+    });
+
     describe("Save & Finish Later", () => {
         it("sends the answers, the checked expenses and the Other text", async () => {
             saveAnswers.mockResolvedValue({success: true, status: "OPEN"});
@@ -408,7 +454,8 @@ describe("c-scholarship-emergency-grant-lwc", () => {
                 sid: SID,
                 answers: {1: "First answer", 3: null},
                 expenses: ["Groceries", "Other"],
-                otherExpense: "Car seat"
+                otherExpense: "Car seat",
+                meetingDates: [null, null, null]
             });
             expect(q(element, '[data-id="save-confirmation"]')).not.toBeNull();
         });
@@ -519,7 +566,8 @@ describe("c-scholarship-emergency-grant-lwc", () => {
                 sid: SID,
                 answers: {1: "First answer", 3: "Third answer"},
                 expenses: ["Groceries"],
-                otherExpense: null
+                otherExpense: null,
+                meetingDates: [null, null, null]
             });
             expect(mockNavigate).toHaveBeenCalledWith(
                 {type: "comm__namedPage", attributes: {name: "Scholarship_Application_Complete_Lwc__c"}, state: {sid: SID}},
