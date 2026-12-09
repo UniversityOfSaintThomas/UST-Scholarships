@@ -2,6 +2,17 @@
  * Created by nguy0092 on 7/14/2025.
  */
 
+/* Link colors used only when the parent adds class="home-link-color" (scholarshipAppHomeLwc). */
+:host(.home-link-color) .scholarship_row_content a,
+:host(.home-link-color) .button_styling {
+    color: #510c76;
+}
+
+:host(.home-link-color) .scholarship_row_content a:hover,
+:host(.home-link-color) .button_styling:hover {
+    color: #340e51;
+}
+
 .app_status {
     font-size: .80rem;
 }

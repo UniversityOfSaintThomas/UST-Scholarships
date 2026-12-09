@@ -205,6 +205,26 @@ describe("c-scholarship-app-page1-lwc", () => {
     });
 
     describe("Confirm and Continue", () => {
+        it("is disabled until the criteria checkbox is checked", async () => {
+            const element = await mountWith(openData());
+            const button = q(element, 'lightning-button[data-id="continue"]');
+            expect(button.disabled).toBe(true);
+
+            changeField(element, "confirmed", {checked: true});
+            await flushPromises();
+            expect(button.disabled).toBe(false);
+
+            changeField(element, "confirmed", {checked: false});
+            await flushPromises();
+            expect(button.disabled).toBe(true);
+        });
+
+        it("is enabled when the criteria were already confirmed", async () => {
+            const element = await mountWith(openData({confirmedCriteria: true}));
+
+            expect(q(element, 'lightning-button[data-id="continue"]').disabled).toBe(false);
+        });
+
         it("does not call Apex until the criteria checkbox is checked", async () => {
             const element = await mountWith(openData());
 

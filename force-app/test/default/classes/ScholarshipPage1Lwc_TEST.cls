@@ -42,8 +42,8 @@ private class ScholarshipPage1Lwc_TEST {
         ];
     }
 
-    private static ScholarshipLwcService.AccessResult accessFor(Scholarship__c scholarship) {
-        return ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+    private static ScholarshipAppLwcService.AccessResult accessFor(Scholarship__c scholarship) {
+        return ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
     }
 
     private static ScholarshipAppPage1LwcController.SaveResult save(Scholarship__c scholarship, Decimal gpa, Decimal actSat, Boolean confirmed) {
@@ -59,7 +59,7 @@ private class ScholarshipPage1Lwc_TEST {
         ScholarshipAppPage1LwcController.PageData data = ScholarshipAppPage1LwcController.getPageData('does-not-exist');
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_FOUND, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_FOUND, data.status);
         System.assertEquals(null, data.scholarshipName);
     }
 
@@ -69,7 +69,7 @@ private class ScholarshipPage1Lwc_TEST {
         ScholarshipAppPage1LwcController.PageData data = ScholarshipAppPage1LwcController.getPageData(null);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_FOUND, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_FOUND, data.status);
     }
 
     @IsTest
@@ -81,7 +81,7 @@ private class ScholarshipPage1Lwc_TEST {
                 scholarship.Scholarship_ID__c, student().Id, accessFor(scholarship));
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, data.status);
         System.assertEquals(NAME_OPEN, data.scholarshipName);
         System.assertEquals('<p>Description</p>', data.description);
         System.assertEquals('<p>Criteria</p>', data.criteriaStatement);
@@ -89,6 +89,24 @@ private class ScholarshipPage1Lwc_TEST {
         System.assertEquals(false, data.confirmedCriteria);
         System.assertEquals(null, data.declaredGpa);
         System.assertEquals(null, data.declaredActSat);
+        System.assertEquals(false, data.emergencyGrant);
+    }
+
+    @IsTest
+    static void buildPageData_emergencyGrantScholarship_flagsEmergencyGrant() {
+        Id emergencyType = Schema.SObjectType.Scholarship__c.getRecordTypeInfosByDeveloperName()
+                .get(ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE).getRecordTypeId();
+        insert new Scholarship__c(Name = 'P1 Lwc Emergency Grant', RecordTypeId = emergencyType,
+                Open_Date__c = Date.today().addDays(-3), Close_Date__c = Date.today().addDays(3));
+        Scholarship__c scholarship = scholarshipByName('P1 Lwc Emergency Grant');
+
+        Test.startTest();
+        ScholarshipAppPage1LwcController.PageData data = ScholarshipAppPage1LwcController.buildPageData(
+                scholarship.Scholarship_ID__c, student().Id, accessFor(scholarship));
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, data.status);
+        System.assertEquals(true, data.emergencyGrant);
     }
 
     @IsTest
@@ -133,7 +151,7 @@ private class ScholarshipPage1Lwc_TEST {
                 scholarship.Scholarship_ID__c, student().Id, accessFor(scholarship));
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_CLOSED, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_CLOSED, data.status);
         System.assertEquals(NAME_CLOSED, data.scholarshipName);
         System.assertEquals(0, data.configWarnings.size());
     }
@@ -148,7 +166,7 @@ private class ScholarshipPage1Lwc_TEST {
                 scholarship.Scholarship_ID__c, student().Id, accessFor(scholarship));
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
     }
 
     @IsTest
@@ -175,7 +193,7 @@ private class ScholarshipPage1Lwc_TEST {
         Test.stopTest();
 
         System.assertEquals(false, result.success);
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_FOUND, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_FOUND, result.status);
     }
 
     @IsTest
@@ -187,7 +205,7 @@ private class ScholarshipPage1Lwc_TEST {
         Test.stopTest();
 
         System.assertEquals(true, result.success, result.message);
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, result.status);
         System.assertEquals(false, result.startedEmailFailed);
 
         List<Scholarship_Applicant__c> applicants = applicantsFor(scholarship.Id);
@@ -287,7 +305,7 @@ private class ScholarshipPage1Lwc_TEST {
         Test.stopTest();
 
         System.assertEquals(false, result.success);
-        System.assertEquals(ScholarshipLwcService.STATUS_CLOSED, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_CLOSED, result.status);
         System.assertEquals(0, applicantsFor(scholarship.Id).size());
     }
 
@@ -301,7 +319,7 @@ private class ScholarshipPage1Lwc_TEST {
         Test.stopTest();
 
         System.assertEquals(false, result.success);
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, result.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, result.status);
     }
 
     @IsTest

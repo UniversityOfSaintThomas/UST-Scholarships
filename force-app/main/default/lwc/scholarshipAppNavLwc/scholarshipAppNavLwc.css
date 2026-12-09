@@ -1,3 +1,7 @@
+:host {
+    display: block;
+}
+
 /* The links sit in one row with a "|" between them. The separator is drawn by CSS, so it is not part of the link text. */
 .nav-list {
     display: flex;
@@ -6,6 +10,10 @@
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+.nav-list a {
+    color: #510c76;
 }
 
 .nav-list li {

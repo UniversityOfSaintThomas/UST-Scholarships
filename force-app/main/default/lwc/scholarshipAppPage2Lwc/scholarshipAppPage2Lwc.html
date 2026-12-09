@@ -1,5 +1,5 @@
 <template>
-    <c-scholarship-app-nav-lwc scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
+    <c-scholarship-app-nav-lwc class="slds-m-bottom_large" scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
 
     <template lwc:if={isLoading}>
         <div class="slds-is-relative slds-p-vertical_xx-large">
@@ -26,7 +26,7 @@
 
     <template lwc:if={hasData}>
         <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1">
+            <div class="slds-col slds-size_1-of-1 slds-p-bottom_medium">
                 <h2 class="slds-text-heading_large color-label" data-id="heading"><strong>{scholarshipName}</strong></h2>
             </div>
 
@@ -159,7 +159,7 @@
                                     <p class="slds-text-body_regular" data-id="recommender-sent">{recommender.sentText}</p>
                                 </template>
                                 <template lwc:else>
-                                    <lightning-button variant="neutral"
+                                    <lightning-button variant="brand"
                                                       label="Request Now"
                                                       disabled={recommender.requestDisabled}
                                                       data-recommender={recommender.recommenderNumber}
@@ -218,6 +218,7 @@
             <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-p-top_medium">
                 <lightning-button variant="neutral"
                                   label="Previous Page"
+                                  class="previous-page-button"
                                   data-id="previous-page"
                                   onclick={handlePreviousPage}></lightning-button>
             </div>

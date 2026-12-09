@@ -244,7 +244,7 @@ private class ScholarshipAppLwcService_TEST {
     // ---- isScholarshipOpen ----
 
     @IsTest
-    static void isScholarshipOpen_delegatesToSharedUtilities() {
+    static void isScholarshipOpen_checksOpenAndCloseMoments() {
         Scholarship__c open = scholarshipByName(NAME_OPEN);
         Scholarship__c closed = scholarshipByName(NAME_CLOSED);
         Scholarship__c notYetOpen = scholarshipByName(NAME_NOT_YET_OPEN);

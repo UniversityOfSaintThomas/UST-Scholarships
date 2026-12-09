@@ -42,7 +42,7 @@ private class ScholarshipCompleteLwc_TEST {
 
     private static ScholarshipAppCompleteLwcController.PageData pageData(Scholarship__c scholarship) {
         return ScholarshipAppCompleteLwcController.buildPageData(
-                scholarship.Scholarship_ID__c, student().Id, ScholarshipLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id));
+                scholarship.Scholarship_ID__c, student().Id, ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id));
     }
 
     // ---- who gets the confirmation ----
@@ -53,7 +53,7 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData data = ScholarshipAppCompleteLwcController.getPageData('does-not-exist');
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_FOUND, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_FOUND, data.status);
         System.assertEquals(null, data.scholarshipName);
     }
 
@@ -66,10 +66,28 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
         System.assertEquals(NAME_OPEN, data.scholarshipName);
+        System.assertEquals(false, data.emergencyGrant);
         System.assertEquals('<p>We will review your application.</p>', data.reviewAwardProcessDescriptionHtml);
         System.assertEquals(0, data.recommenders.size());
+    }
+
+    @IsTest
+    static void buildPageData_emergencyGrant_flagsEmergencyGrant() {
+        Id emergencyType = Schema.SObjectType.Scholarship__c.getRecordTypeInfosByDeveloperName()
+                .get(ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE).getRecordTypeId();
+        insert new Scholarship__c(Name = 'Complete Lwc Emergency Grant', RecordTypeId = emergencyType,
+                Open_Date__c = Date.today().addDays(-3), Close_Date__c = Date.today().addDays(3));
+        Scholarship__c scholarship = scholarshipByName('Complete Lwc Emergency Grant');
+        createApplicant(scholarship, true);
+
+        Test.startTest();
+        ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
+        System.assertEquals(true, data.emergencyGrant);
     }
 
     @IsTest
@@ -81,7 +99,7 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
         System.assertEquals('<p>Closed review text.</p>', data.reviewAwardProcessDescriptionHtml);
     }
 
@@ -94,7 +112,7 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, data.status);
         System.assertEquals(NAME_OPEN, data.scholarshipName);
         System.assertEquals(null, data.reviewAwardProcessDescriptionHtml);
         System.assertEquals(0, data.recommenders.size());
@@ -108,7 +126,7 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, data.status);
         System.assertEquals(null, data.reviewAwardProcessDescriptionHtml);
     }
 
@@ -123,9 +141,9 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData notYetOpenData = pageData(notYetOpen);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_CLOSED, closedData.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_CLOSED, closedData.status);
         System.assertEquals(null, closedData.reviewAwardProcessDescriptionHtml);
-        System.assertEquals(ScholarshipLwcService.STATUS_NOT_YET_OPEN, notYetOpenData.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_NOT_YET_OPEN, notYetOpenData.status);
     }
 
     @IsTest
@@ -141,15 +159,15 @@ private class ScholarshipCompleteLwc_TEST {
         // The running test user has no Contact, so another contact's confirmation must not be returned.
         ScholarshipAppCompleteLwcController.PageData data = ScholarshipAppCompleteLwcController.getPageData(scholarship.Scholarship_ID__c);
         // The same check with a COMPLETE access status but no Contact, which the real flow cannot produce.
-        ScholarshipLwcService.AccessResult completeAccess = new ScholarshipLwcService.AccessResult();
-        completeAccess.status = ScholarshipLwcService.STATUS_COMPLETE;
+        ScholarshipAppLwcService.AccessResult completeAccess = new ScholarshipAppLwcService.AccessResult();
+        completeAccess.status = ScholarshipAppLwcService.STATUS_COMPLETE;
         ScholarshipAppCompleteLwcController.PageData forced = ScholarshipAppCompleteLwcController.buildPageData(scholarship.Scholarship_ID__c, null, completeAccess);
         Test.stopTest();
 
-        System.assertNotEquals(ScholarshipLwcService.STATUS_COMPLETE, data.status);
+        System.assertNotEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
         System.assertEquals(0, data.recommenders.size());
         System.assertEquals(null, data.reviewAwardProcessDescriptionHtml);
-        System.assertEquals(ScholarshipLwcService.STATUS_OPEN, forced.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, forced.status);
         System.assertEquals(0, forced.recommenders.size());
     }
 
@@ -266,7 +284,7 @@ private class ScholarshipCompleteLwc_TEST {
         ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
         Test.stopTest();
 
-        System.assertEquals(ScholarshipLwcService.STATUS_COMPLETE, data.status);
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
         System.assertEquals(null, data.reviewAwardProcessDescriptionHtml);
     }
 }

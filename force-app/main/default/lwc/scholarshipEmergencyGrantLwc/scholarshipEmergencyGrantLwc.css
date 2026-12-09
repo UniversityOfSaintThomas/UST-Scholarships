@@ -1,3 +1,7 @@
+.color-label {
+    color: #510c76;
+}
+
 /* The question number sits beside the first line of the question. Baseline alignment keeps the two on one line even
    though the rich text puts its own margin above the first paragraph. */
 .question-row {

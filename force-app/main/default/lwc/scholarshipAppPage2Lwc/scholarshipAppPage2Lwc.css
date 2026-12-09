@@ -1,12 +1,3 @@
-/*strong {*/
-/*    color: #510c76 !important;*/
-/*}*/
-
-/*.delivery-label {*/
-/*    color: #510c76;*/
-/*    display: block;*/
-/*}*/
-
 .color-label {
     color: #510c76;
 }
@@ -39,4 +30,11 @@
 .question-row {
     display: flex;
     align-items: baseline;
+}
+
+/* Previous Page button: grey with purple text. Styling hooks reach inside lightning-button. */
+.previous-page-button {
+    --slds-c-button-neutral-color-background: #ddd;
+    --slds-c-button-neutral-color-border: #ddd;
+    --slds-c-button-text-color: #510c76;
 }

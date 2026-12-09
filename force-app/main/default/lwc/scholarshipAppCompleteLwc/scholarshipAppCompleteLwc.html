@@ -1,6 +1,6 @@
 <template>
     <template lwc:if={showNav}>
-        <c-scholarship-app-nav-lwc scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
+        <c-scholarship-app-nav-lwc class="slds-m-bottom_large" scholarship-list-page-name={homePageName}></c-scholarship-app-nav-lwc>
     </template>
 
     <template lwc:if={isLoading}>
@@ -28,8 +28,8 @@
 
     <template lwc:if={hasData}>
         <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1">
-                <h2 class="slds-text-heading_large" data-id="heading"><strong>{scholarshipName}</strong></h2>
+            <div class="slds-col slds-size_1-of-1 slds-p-bottom_small">
+                <h2 class="slds-text-heading_large color-label" data-id="heading"><strong>{scholarshipName}</strong></h2>
             </div>
             <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1">
                 <p class="slds-text-body_regular" data-id="confirmation">{confirmationText}</p>

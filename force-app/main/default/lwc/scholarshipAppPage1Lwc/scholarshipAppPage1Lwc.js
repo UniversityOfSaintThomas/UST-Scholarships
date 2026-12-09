@@ -117,6 +117,11 @@ export default class ScholarshipAppPage1Lwc extends NavigationMixin(LightningEle
         return helpClass(this.fieldErrors.confirmed);
     }
 
+    // Confirm and Continue stays disabled until the criteria checkbox is checked, and while saving.
+    get continueDisabled() {
+        return this.isSaving || !this.confirmed;
+    }
+
     get gpaWrapperClass() {
         return this.fieldErrors.gpa ? "slds-form-element slds-has-error" : "slds-form-element";
     }
