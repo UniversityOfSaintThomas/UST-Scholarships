@@ -290,6 +290,16 @@ describe("c-scholarship-emergency-grant-lwc", () => {
     });
 
     describe("documents", () => {
+        it("explains what to upload, notes it is not anonymous and links to the Dean of Students email", async () => {
+            const element = await mountWith(openData({allowDocuments: true}));
+
+            expect(q(element, '[data-id="document-prompt"]').textContent).toContain("Please upload all documents or screenshots (up to 10 files)");
+            expect(q(element, '[data-id="non-anonymous"]').textContent).toContain("(Non-anonymous question)");
+            expect(q(element, '[data-id="non-anonymous-help"]').content)
+                .toBe("Your name and file upload actions will be recorded and visible to the Dean of Students");
+            expect(q(element, '[data-id="dean-email"]').getAttribute("href")).toBe("mailto:deansstudents@stthomas.edu");
+        });
+
         it("is not shown when the scholarship does not allow documents", async () => {
             const element = await mountWith(openData({allowDocuments: false}));
 
@@ -304,15 +314,15 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             expect(upload.recordId).toBe(APPLICANT_ID);
             expect(upload.accept).toEqual([".pdf", ".png"]);
             expect(upload.multiple).toBe(true);
+            expect(upload.label).toContain("You can upload 10 more documents");
             expect(upload.disabled).toBe(false);
-            expect(q(element, '[data-id="document-help"]').textContent).toContain("You can upload 10 more documents");
         });
 
         it("lists the documents already uploaded", async () => {
             const element = await mountWith(openData({allowDocuments: true, documents: [doc("069A", "Lease.pdf"), doc("069B", "Bill.png")]}));
 
             expect(qAll(element, '[data-id="document-name"]').map((node) => node.textContent)).toEqual(["Lease.pdf", "Bill.png"]);
-            expect(q(element, '[data-id="document-help"]').textContent).toContain("You can upload 8 more documents");
+            expect(q(element, 'lightning-file-upload[data-id="document-file-upload"]').label).toContain("You can upload 8 more documents");
         });
 
         it("disables the upload once the maximum is reached", async () => {
@@ -320,7 +330,7 @@ describe("c-scholarship-emergency-grant-lwc", () => {
             const element = await mountWith(openData({allowDocuments: true, documents}));
 
             expect(q(element, 'lightning-file-upload[data-id="document-file-upload"]').disabled).toBe(true);
-            expect(q(element, '[data-id="document-help"]').textContent).toContain("maximum of 10 documents");
+            expect(q(element, 'lightning-file-upload[data-id="document-file-upload"]').label).toContain("maximum of 10 documents");
         });
 
         it("confirms the uploaded files with the server and shows the documents it returns", async () => {

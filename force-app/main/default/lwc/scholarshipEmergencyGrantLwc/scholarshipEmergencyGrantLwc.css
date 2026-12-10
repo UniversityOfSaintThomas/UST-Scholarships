@@ -2,6 +2,16 @@
     color: #510c76;
 }
 
+.document-upload-label p {
+    margin-bottom: 0 !important;
+}
+
+.previous-page-button {
+    --slds-c-button-neutral-color-background: #ddd;
+    --slds-c-button-neutral-color-border: #ddd;
+    --slds-c-button-text-color: #510c76;
+}
+
 /* The question number sits beside the first line of the question. Baseline alignment keeps the two on one line even
    though the rich text puts its own margin above the first paragraph. */
 .question-row {

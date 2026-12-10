@@ -29,7 +29,7 @@
             </div>
 
             <template lwc:if={hasQuestions}>
-                <div class="slds-col slds-p-top_x-small slds-p-bottom_x-small slds-size_1-of-1">
+                <div class="slds-col slds-p-top_x-small slds-p-bottom_small slds-size_1-of-1">
                     <h2 class="slds-text-heading_medium">Application Questions</h2>
                 </div>
 
@@ -56,7 +56,7 @@
             </template>
 
             <template lwc:if={hasExpenseOptions}>
-                <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="expenses">
+                <div class="slds-col slds-p-vertical_small slds-size_1-of-1" data-id="expenses">
                     <h2 class="slds-text-heading_medium">Eligible Expenses</h2>
                     <div class="question-row slds-p-top_x-small">
                         <span class="slds-m-right_x-small" data-id="expenses-number">{expensesPosition}.</span>
@@ -91,11 +91,21 @@
             </template>
 
             <template lwc:if={allowDocuments}>
-                <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="documents">
+                <div class="slds-col slds-p-vertical_small slds-size_1-of-1" data-id="documents">
                     <h2 class="slds-text-heading_medium">Supporting Documents</h2>
-                    <div class="question-row">
+                    <div class="question-row slds-p-top_x-small">
                         <span class="slds-m-right_x-small" data-id="documents-number">{documentsPosition}.</span>
                         <div class="slds-col">
+                            <div data-id="document-prompt" class="document-upload-label">
+                                <p>Please upload all documents or screenshots (up to 10 files) of eligible expenses and evidence that support the unanticipated event. This includes, but is not limited to, bills, lease agreements, receipts, payment portal information for expenses that shows the amount owed.
+                                    <span data-id="non-anonymous">(Non-anonymous question)</span>
+                                    <lightning-helptext content="Your name and file upload actions will be recorded and visible to the Dean of Students"
+                                                        class="slds-m-left_xx-small"
+                                                        data-id="non-anonymous-help"></lightning-helptext>
+                                    <br>
+                                    If you are not able to provide documentation, please discuss this with the Dean of Students Office (<a href="mailto:deansstudents@stthomas.edu" data-id="dean-email" class="color-label">deansstudents@stthomas.edu</a>)
+                                </p>
+                            </div>
                             <template lwc:if={hasDocuments}>
                                 <ul class="slds-p-vertical_x-small" data-id="document-list">
                                     <template for:each={displayDocuments} for:item="doc">
@@ -113,7 +123,7 @@
                             </template>
 
                             <div class="slds-p-vertical_x-small" data-id="document-upload">
-                                <lightning-file-upload label="Upload documents"
+                                <lightning-file-upload label={documentHelpText}
                                                        name="documentFile"
                                                        record-id={applicantId}
                                                        accept={allowedExtensions}
@@ -121,7 +131,6 @@
                                                        disabled={uploadDisabled}
                                                        data-id="document-file-upload"
                                                        onuploadfinished={handleUploadFinished}></lightning-file-upload>
-                                <div class="slds-form-element__help" data-id="document-help">{documentHelpText}</div>
                                 <template lwc:if={uploadError}>
                                     <div class="slds-form-element__help slds-text-color_error" role="alert" data-id="document-error">{uploadError}</div>
                                 </template>
@@ -131,7 +140,7 @@
                 </div>
             </template>
 
-            <div class="slds-col slds-p-vertical_x-small slds-size_1-of-1" data-id="meeting-dates">
+            <div class="slds-col slds-p-vertical_small slds-size_1-of-1" data-id="meeting-dates">
                 <h2 class="slds-text-heading_medium">Meeting Dates</h2>
                 <div class="question-row slds-p-top_x-small">
                     <span class="slds-m-right_x-small" data-id="meeting-dates-number">{meetingDatesPosition}.</span>
@@ -156,7 +165,7 @@
             </div>
 
             <template lwc:if={hasCompletionStatement}>
-                <div class="slds-col slds-p-top_medium slds-size_1-of-1" data-id="completion">
+                <div class="slds-col slds-p-top_x-large slds-size_1-of-1" data-id="completion">
                     <h2 class="slds-text-heading_medium">Digital Consent &amp; Submit</h2>
                     <lightning-formatted-rich-text value={completionStatementHtml}></lightning-formatted-rich-text>
                     <div class="slds-size_1-of-1 slds-size_6-of-12 slds-p-top_x-small slds-p-bottom_medium">
@@ -198,6 +207,7 @@
             <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-p-top_medium">
                 <lightning-button variant="neutral"
                                   label="Previous Page"
+                                  class="previous-page-button"
                                   data-id="previous-page"
                                   onclick={handlePreviousPage}></lightning-button>
             </div>

@@ -52,7 +52,25 @@ public with sharing class ScholarshipApplicationPage1Controller {
     }
 
     public PageReference sanityCheck() {
+        // Emergency Grant applications are handled by the Experience Cloud LWC pages.
+        if (isEmergencyGrant()) {
+            return redirectToExperience();
+        }
         return ScholarshipSharedUtilities.checkScholarshipAccess();
+    }
+
+    /**
+     * Whether the scholarship in the URL has the Emergency Grant record type.
+     *
+     * @return True for an Emergency Grant; false when there is no scholarship or it has another record type.
+     */
+    @TestVisible
+    private Boolean isEmergencyGrant() {
+        if (scholarship == null || scholarship.RecordTypeId == null) {
+            return false;
+        }
+        Schema.RecordTypeInfo info = Scholarship__c.SObjectType.getDescribe().getRecordTypeInfosById().get(scholarship.RecordTypeId);
+        return info != null && info.getDeveloperName() == ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE;
     }
 
     public PageReference SaveCriteria() {
