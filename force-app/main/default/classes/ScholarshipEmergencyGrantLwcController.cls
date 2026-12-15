@@ -11,6 +11,11 @@
  * the same gates as Page 2: the scholarship is open, the running user's applicant exists with the criteria
  * confirmed, and the scholarship's record type is Emergency Grant. The scholarship id (the "sid" URL parameter)
  * is passed in explicitly and the applicant's Contact is always derived on the server from the running user.
+ *
+ * A student can submit any number of Emergency Grant applications while the scholarship is open. The applicant
+ * used here is always the most recently started one that is not submitted (see
+ * ScholarshipAppLwcService.getApplicantForContact); once every application is submitted, Page 1 starts a new one.
+ *
  * Only the answer, expenses, meeting dates, initials and completion fields are written, so nothing else on the
  * applicant record can be overwritten.
  *
@@ -664,8 +669,9 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
     }
 
     /**
-     * The running user's applicant for this scholarship, only if it already exists and the criteria were
-     * confirmed on Page 1. Returns null otherwise (including when the user has no Contact).
+     * The running user's in-progress applicant for this scholarship (the most recently started one that is not
+     * submitted), only if it already exists and the criteria were confirmed on Page 1. Returns null otherwise,
+     * including when every application is submitted or the user has no Contact.
      *
      * @param scholarship The scholarship being applied for.
      * @param contactId The running user's Contact id, or null if the user has none.

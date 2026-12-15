@@ -171,6 +171,22 @@ public with sharing class ScholarshipAppLwcService {
         return new ApplicantReader().getApplicant(scholarshipRecordId, contactId);
     }
 
+    /**
+     * The given Contact's most recently submitted applicant record for a scholarship. Emergency Grant applicants
+     * can submit more than one application, and getApplicantForContact only returns the one still in progress, so
+     * the Complete page and the access check use this to find the submitted one.
+     *
+     * @param scholarshipRecordId The Scholarship__c record id.
+     * @param contactId The applicant's Contact id.
+     * @return The newest submitted applicant record, or null when there is none.
+     */
+    public static Scholarship_Applicant__c getLatestSubmittedApplicant(Id scholarshipRecordId, Id contactId) {
+        if (scholarshipRecordId == null || contactId == null) {
+            return null;
+        }
+        return new ApplicantReader().getLatestSubmitted(scholarshipRecordId, contactId);
+    }
+
     @TestVisible
     private static AccessResult evaluateAccess(String sid, Id contactId) {
         AccessResult result = new AccessResult();
@@ -196,11 +212,16 @@ public with sharing class ScholarshipAppLwcService {
 
         // Same precedence as the VF flow's checkScholarshipAccess(): a completed
         // application is routed to the Complete page even if the scholarship has since closed.
+        // For an Emergency Grant the applicant is never a submitted one (see ApplicantReader.getApplicant), so while
+        // the scholarship is open the student can always start another application, and once it is not open a
+        // submitted application still routes to the Complete page.
         Scholarship_Applicant__c applicant = getApplicantForContact(scholarship.Id, contactId);
         if (applicant != null && applicant.Scholarship_Complete__c == true) {
             result.status = STATUS_COMPLETE;
         } else if (isScholarshipOpen(scholarship)) {
             result.status = STATUS_OPEN;
+        } else if (isEmergencyGrant(scholarship) && getLatestSubmittedApplicant(scholarship.Id, contactId) != null) {
+            result.status = STATUS_COMPLETE;
         } else if (openDatetime != null && openDatetime > adjustForCentralTime(Datetime.now())) {
             result.status = STATUS_NOT_YET_OPEN;
         } else {
@@ -245,6 +266,16 @@ public with sharing class ScholarshipAppLwcService {
      * server derived from the running user, never by anything the client sent.
      */
     private without sharing class ApplicantReader {
+        private final String applicantFields = 'Confirmed_Criteria__c, Declared_ACT_SAT__c, Declared_GPA__c, Essay_1_Answer__c, Essay_1_Uploaded__c, '
+                + 'Essay_2_Answer__c, Essay_2_Uploaded__c, Id, Name, Question_1_Answer__c, Question_2_Answer__c, Question_3_Answer__c, '
+                + 'Question_4_Answer__c, Question_5_Answer__c, Question_6_Answer__c, Question_7_Answer__c, Question_8_Answer__c, '
+                + 'Recommendation2__c, Recommendation__c, Recommender2_Email__c, Recommender2_Name__c, Recommender_Email__c, '
+                + 'Recommender_Name__c, Scholarship_Complete__c, Scholarship__c, Signature__c, Scholarship_Status__c, '
+                + 'Essay_1_Uploaded_Orig_Filename__c, Essay_2_Uploaded_Orig_Filename__c, Scholarship_Date_Started__c, '
+                + 'Scholarship_Date_Submitted__c, Recommendation2_Request_Date__c, Recommendation_Request_Date__c, Contact__c, '
+                + 'Recommendation_Link__c, Recommendation_Link_2__c, Emergency_Grant_Eligible_Expenses__c, '
+                + 'Emergency_Grant_Meeting_Dates__c, Contact__r.Name, Contact__r.Email, Scholarship__r.RecordType.DeveloperName';
+
         public Id getContactId(Id userId) {
             if (userId == null) {
                 return null;
@@ -257,26 +288,60 @@ public with sharing class ScholarshipAppLwcService {
             return users.isEmpty() ? null : users[0].ContactId;
         }
 
+        /**
+         * Other record types: the oldest applicant, as before. Emergency Grant: the most recently started applicant
+         * that is not submitted, or a new unsaved record when every application is submitted, so the student
+         * starts a new one.
+         *
+         * @param scholarshipRecordId The Scholarship__c record id.
+         * @param contactId The applicant's Contact id.
+         * @return The applicant record, a new unsaved record if there is none to continue, or null when no scholarship id is given.
+         */
         public Scholarship_Applicant__c getApplicant(Id scholarshipRecordId, Id contactId) {
             if (scholarshipRecordId == null) {
                 return null;
             }
-            List<Scholarship_Applicant__c> applicants = [
-                    SELECT Confirmed_Criteria__c, Declared_ACT_SAT__c, Declared_GPA__c, Essay_1_Answer__c, Essay_1_Uploaded__c, Essay_2_Answer__c,
-                            Essay_2_Uploaded__c, Id, Name, Question_1_Answer__c, Question_2_Answer__c, Question_3_Answer__c, Question_4_Answer__c,
-                            Question_5_Answer__c, Question_6_Answer__c, Question_7_Answer__c, Question_8_Answer__c,
-                            Recommendation2__c, Recommendation__c, Recommender2_Email__c, Recommender2_Name__c,
-                            Recommender_Email__c, Recommender_Name__c, Scholarship_Complete__c, Scholarship__c, Signature__c, Scholarship_Status__c,
-                            Essay_1_Uploaded_Orig_Filename__c, Essay_2_Uploaded_Orig_Filename__c, Scholarship_Date_Started__c, Scholarship_Date_Submitted__c,
-                            Recommendation2_Request_Date__c, Recommendation_Request_Date__c, Contact__c, Recommendation_Link__c, Recommendation_Link_2__c,
-                            Emergency_Grant_Eligible_Expenses__c, Emergency_Grant_Meeting_Dates__c, Contact__r.Name, Contact__r.Email
-                    FROM Scholarship_Applicant__c
-                    WHERE Contact__c = :contactId
-                    AND Scholarship__c = :scholarshipRecordId
-                    ORDER BY Scholarship_Date_Started__c ASC NULLS LAST, CreatedDate ASC
-                    LIMIT 1
-            ];
-            return applicants.isEmpty() ? new Scholarship_Applicant__c() : applicants[0];
+            List<Scholarship_Applicant__c> applicants = query(scholarshipRecordId, contactId, '',
+                    'Scholarship_Date_Started__c ASC NULLS LAST, CreatedDate ASC');
+            if (applicants.isEmpty()) {
+                return new Scholarship_Applicant__c();
+            }
+            if (applicants[0].Scholarship__r.RecordType.DeveloperName != EMERGENCY_GRANT_RECORD_TYPE) {
+                return applicants[0];
+            }
+            List<Scholarship_Applicant__c> inProgress = query(scholarshipRecordId, contactId, 'AND Scholarship_Complete__c = FALSE',
+                    'Scholarship_Date_Started__c DESC NULLS LAST, CreatedDate DESC');
+            return inProgress.isEmpty() ? new Scholarship_Applicant__c() : inProgress[0];
+        }
+
+        /**
+         * @param scholarshipRecordId The Scholarship__c record id.
+         * @param contactId The applicant's Contact id.
+         * @return The most recently submitted applicant record, or null when there is none.
+         */
+        public Scholarship_Applicant__c getLatestSubmitted(Id scholarshipRecordId, Id contactId) {
+            List<Scholarship_Applicant__c> submitted = query(scholarshipRecordId, contactId, 'AND Scholarship_Complete__c = TRUE',
+                    'Scholarship_Date_Submitted__c DESC NULLS LAST, CreatedDate DESC');
+            return submitted.isEmpty() ? null : submitted[0];
+        }
+
+        /**
+         * One applicant record for the Contact and scholarship. extraFilter and orderBy are always constants from
+         * this class, never client input; the ids are bind variables.
+         *
+         * @param scholarshipRecordId The Scholarship__c record id.
+         * @param contactId The applicant's Contact id.
+         * @param extraFilter An additional WHERE condition starting with AND, or an empty string.
+         * @param orderBy The ORDER BY clause, without the keywords.
+         * @return At most one applicant record.
+         */
+        private List<Scholarship_Applicant__c> query(Id scholarshipRecordId, Id contactId, String extraFilter, String orderBy) {
+            return Database.queryWithBinds(
+                    'SELECT ' + applicantFields + ' FROM Scholarship_Applicant__c'
+                            + ' WHERE Contact__c = :contactId AND Scholarship__c = :scholarshipRecordId ' + extraFilter
+                            + ' ORDER BY ' + orderBy + ' LIMIT 1',
+                    new Map<String, Object>{'contactId' => contactId, 'scholarshipRecordId' => scholarshipRecordId},
+                    AccessLevel.SYSTEM_MODE);
         }
     }
 

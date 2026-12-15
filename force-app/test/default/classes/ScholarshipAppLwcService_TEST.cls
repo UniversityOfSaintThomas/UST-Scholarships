@@ -256,4 +256,124 @@ private class ScholarshipAppLwcService_TEST {
         System.assertEquals(false, ScholarshipAppLwcService.isScholarshipOpen(null));
         Test.stopTest();
     }
+
+    // ---- Emergency Grant: several applications per scholarship ----
+
+    private static Scholarship__c emergencyGrant(String name, Boolean open) {
+        Id emergencyType = Schema.SObjectType.Scholarship__c.getRecordTypeInfosByDeveloperName()
+                .get(ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE).getRecordTypeId();
+        insert new Scholarship__c(Name = name, RecordTypeId = emergencyType, Open_Date__c = Date.today().addDays(-3),
+                Close_Date__c = open ? Date.today().addDays(3) : Date.today().addDays(-2));
+        return scholarshipByName(name);
+    }
+
+    private static Scholarship_Applicant__c createApplicant(Id scholarshipId, Boolean complete, Integer startedDaysAgo) {
+        Scholarship_Applicant__c applicant = new Scholarship_Applicant__c(
+                Scholarship__c = scholarshipId,
+                Contact__c = student().Id,
+                Scholarship_Complete__c = complete,
+                Scholarship_Date_Started__c = Datetime.now().addDays(-startedDaysAgo),
+                Scholarship_Date_Submitted__c = complete ? Datetime.now().addDays(-startedDaysAgo).addHours(1) : null
+        );
+        insert applicant;
+        return applicant;
+    }
+
+    @IsTest
+    static void getApplicantForContact_emergencyGrant_returnsMostRecentlyStartedUnsubmitted() {
+        Scholarship__c scholarship = emergencyGrant('LWC Svc EG Open', true);
+        createApplicant(scholarship.Id, true, 1);
+        createApplicant(scholarship.Id, false, 3);
+        Scholarship_Applicant__c newest = createApplicant(scholarship.Id, false, 2);
+
+        Test.startTest();
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, student().Id);
+        Test.stopTest();
+
+        System.assertEquals(newest.Id, actual.Id);
+    }
+
+    @IsTest
+    static void getApplicantForContact_emergencyGrant_allSubmitted_returnsNewUnsavedRecord() {
+        Scholarship__c scholarship = emergencyGrant('LWC Svc EG Open', true);
+        createApplicant(scholarship.Id, true, 2);
+        createApplicant(scholarship.Id, true, 1);
+
+        Test.startTest();
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, student().Id);
+        Test.stopTest();
+
+        System.assertNotEquals(null, actual);
+        System.assertEquals(null, actual.Id);
+    }
+
+    @IsTest
+    static void getApplicantForContact_otherRecordType_stillReturnsTheOldest() {
+        Scholarship__c scholarship = scholarshipByName(NAME_OPEN);
+        Scholarship_Applicant__c oldest = createApplicant(scholarship.Id, true, 2);
+        createApplicant(scholarship.Id, false, 1);
+
+        Test.startTest();
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, student().Id);
+        Test.stopTest();
+
+        System.assertEquals(oldest.Id, actual.Id);
+    }
+
+    @IsTest
+    static void getLatestSubmittedApplicant_returnsTheNewestSubmittedOrNull() {
+        Scholarship__c scholarship = emergencyGrant('LWC Svc EG Open', true);
+        Scholarship__c none = emergencyGrant('LWC Svc EG None', true);
+        createApplicant(scholarship.Id, true, 3);
+        Scholarship_Applicant__c newest = createApplicant(scholarship.Id, true, 2);
+        createApplicant(scholarship.Id, false, 1);
+        createApplicant(none.Id, false, 1);
+
+        Test.startTest();
+        Scholarship_Applicant__c actual = ScholarshipAppLwcService.getLatestSubmittedApplicant(scholarship.Id, student().Id);
+        Scholarship_Applicant__c nothingSubmitted = ScholarshipAppLwcService.getLatestSubmittedApplicant(none.Id, student().Id);
+        Scholarship_Applicant__c noContact = ScholarshipAppLwcService.getLatestSubmittedApplicant(scholarship.Id, null);
+        Test.stopTest();
+
+        System.assertEquals(newest.Id, actual.Id);
+        System.assertEquals(null, nothingSubmitted);
+        System.assertEquals(null, noContact);
+    }
+
+    @IsTest
+    static void evaluateAccess_emergencyGrant_allSubmittedWhileOpen_isOpenSoANewOneCanStart() {
+        Scholarship__c scholarship = emergencyGrant('LWC Svc EG Open', true);
+        createApplicant(scholarship.Id, true, 1);
+
+        Test.startTest();
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, result.status);
+    }
+
+    @IsTest
+    static void evaluateAccess_emergencyGrant_closedWithASubmittedApplication_isComplete() {
+        Scholarship__c scholarship = emergencyGrant('LWC Svc EG Closed', false);
+        createApplicant(scholarship.Id, true, 2);
+        createApplicant(scholarship.Id, false, 1);
+
+        Test.startTest();
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, result.status);
+    }
+
+    @IsTest
+    static void evaluateAccess_emergencyGrant_closedWithNothingSubmitted_isClosed() {
+        Scholarship__c scholarship = emergencyGrant('LWC Svc EG Closed', false);
+        createApplicant(scholarship.Id, false, 1);
+
+        Test.startTest();
+        ScholarshipAppLwcService.AccessResult result = ScholarshipAppLwcService.evaluateAccess(scholarship.Scholarship_ID__c, student().Id);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_CLOSED, result.status);
+    }
 }

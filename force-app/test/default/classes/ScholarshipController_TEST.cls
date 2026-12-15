@@ -164,6 +164,43 @@ public class ScholarshipController_TEST {
     }
 
     @IsTest
+    static void testEmergencyGrantRedirectsToLwcPage() {
+        Id emergencyType = Schema.SObjectType.Scholarship__c.getRecordTypeInfosByDeveloperName()
+                .get(ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE).getRecordTypeId();
+        Scholarship__c emergency = new Scholarship__c(Name = 'Test Emergency Grant', RecordTypeId = emergencyType,
+                Open_Date__c = Date.today().addDays(-3), Close_Date__c = Date.today().addDays(3));
+        insert emergency;
+        emergency = [SELECT Scholarship_ID__c FROM Scholarship__c WHERE Id = :emergency.Id];
+
+        Test.startTest();
+        PageReference p1 = Page.ScholarshipApplicationPage1;
+        p1.getParameters().put('sid', emergency.Scholarship_ID__c);
+        Test.setCurrentPage(p1);
+        PageReference nextPage = new ScholarshipApplicationPage1Controller().sanityCheck();
+        Test.stopTest();
+
+        System.assertNotEquals(null, nextPage);
+        System.assert(nextPage.getUrl().startsWith('/Admissions/s/scholarshipapplicationpagelwc1'), nextPage.getUrl());
+        System.assertEquals(emergency.Scholarship_ID__c, nextPage.getParameters().get('sid'));
+        System.assertEquals(true, nextPage.getRedirect());
+    }
+
+    @IsTest
+    static void testStandardScholarshipIsNotRedirectedToLwcPage() {
+        Scholarship__c scholarship = [SELECT Scholarship_ID__c FROM Scholarship__c WHERE Name = 'Test Scholarship0' LIMIT 1];
+
+        Test.startTest();
+        PageReference p1 = Page.ScholarshipApplicationPage1;
+        p1.getParameters().put('sid', scholarship.Scholarship_ID__c);
+        Test.setCurrentPage(p1);
+        PageReference nextPage = new ScholarshipApplicationPage1Controller().sanityCheck();
+        Test.stopTest();
+
+        System.assert(nextPage == null || !nextPage.getUrl().contains('scholarshipapplicationpagelwc1'),
+                'Only Emergency Grants go to the LWC page');
+    }
+
+    @IsTest
     static void testScholarship() {
         Contact student = [SELECT Id FROM Contact WHERE FirstName = 'student' LIMIT 1];
         Scholarship__c scholarship = [SELECT Id, Scholarship_ID__c FROM Scholarship__c WHERE Name = 'Test Scholarship0' LIMIT 1];

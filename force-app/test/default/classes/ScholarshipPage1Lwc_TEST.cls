@@ -436,4 +436,58 @@ private class ScholarshipPage1Lwc_TEST {
 
         System.assertEquals(0, warnings.size());
     }
+
+    // ---- Emergency Grant: a new application once every earlier one is submitted ----
+
+    private static Scholarship__c openEmergencyGrant() {
+        Id emergencyType = Schema.SObjectType.Scholarship__c.getRecordTypeInfosByDeveloperName()
+                .get(ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE).getRecordTypeId();
+        insert new Scholarship__c(Name = 'P1 Lwc EG Multi', RecordTypeId = emergencyType,
+                Open_Date__c = Date.today().addDays(-3), Close_Date__c = Date.today().addDays(3));
+        return scholarshipByName('P1 Lwc EG Multi');
+    }
+
+    @IsTest
+    static void saveCriteria_emergencyGrant_allSubmitted_createsANewApplication() {
+        Scholarship__c scholarship = openEmergencyGrant();
+        Scholarship_Applicant__c submitted = new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id,
+                Confirmed_Criteria__c = true, Scholarship_Complete__c = true, Scholarship_Status__c = 'Submitted App',
+                Scholarship_Date_Started__c = Datetime.now().addDays(-2));
+        insert submitted;
+
+        Test.startTest();
+        ScholarshipAppPage1LwcController.SaveResult result = save(scholarship, null, null, true);
+        Test.stopTest();
+
+        System.assertEquals(true, result.success, result.message);
+        List<Scholarship_Applicant__c> applicants = applicantsFor(scholarship.Id);
+        System.assertEquals(2, applicants.size());
+        for (Scholarship_Applicant__c applicant : applicants) {
+            if (applicant.Id == submitted.Id) {
+                System.assertEquals('Submitted App', applicant.Scholarship_Status__c, 'The submitted application must not be reopened');
+            } else {
+                System.assertEquals(ScholarshipAppPage1LwcController.APPLICANT_STATUS_STARTED, applicant.Scholarship_Status__c);
+                System.assertEquals(true, applicant.Confirmed_Criteria__c);
+                System.assertNotEquals(null, applicant.Scholarship_Date_Started__c);
+            }
+        }
+    }
+
+    @IsTest
+    static void saveCriteria_emergencyGrant_withAnApplicationInProgress_updatesItInsteadOfCreatingAnother() {
+        Scholarship__c scholarship = openEmergencyGrant();
+        insert new List<Scholarship_Applicant__c>{
+                new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id, Confirmed_Criteria__c = true,
+                        Scholarship_Complete__c = true, Scholarship_Date_Started__c = Datetime.now().addDays(-2)),
+                new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id, Confirmed_Criteria__c = true,
+                        Scholarship_Date_Started__c = Datetime.now().addDays(-1))
+        };
+
+        Test.startTest();
+        ScholarshipAppPage1LwcController.SaveResult result = save(scholarship, null, null, true);
+        Test.stopTest();
+
+        System.assertEquals(true, result.success, result.message);
+        System.assertEquals(2, applicantsFor(scholarship.Id).size());
+    }
 }

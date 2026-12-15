@@ -60,16 +60,25 @@ public with sharing class ScholarshipAppCompleteLwcController {
         data.scholarshipName = scholarship.Name;
         data.emergencyGrant = ScholarshipAppLwcService.isEmergencyGrant(scholarship);
 
-        // Only a submitted application gets the details; the LWC redirects for every other status.
-        if (access.status != ScholarshipAppLwcService.STATUS_COMPLETE) {
+        // Only a submitted application gets the details; the LWC redirects for every other status. An Emergency
+        // Grant student can start another application while the scholarship is open, so right after a submit the
+        // access status is OPEN; the newest submitted application is shown then too.
+        Boolean emergencyGrantOpen = data.emergencyGrant && access.status == ScholarshipAppLwcService.STATUS_OPEN;
+        if (access.status != ScholarshipAppLwcService.STATUS_COMPLETE && !emergencyGrantOpen) {
             return data;
         }
 
-        Scholarship_Applicant__c applicant = contactId == null ? null : ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
+        Scholarship_Applicant__c applicant = null;
+        if (contactId != null) {
+            applicant = data.emergencyGrant
+                    ? ScholarshipAppLwcService.getLatestSubmittedApplicant(scholarship.Id, contactId)
+                    : ScholarshipAppLwcService.getApplicantForContact(scholarship.Id, contactId);
+        }
         if (applicant == null || applicant.Id == null || applicant.Scholarship_Complete__c != true) {
             data.status = ScholarshipAppLwcService.STATUS_OPEN;
             return data;
         }
+        data.status = ScholarshipAppLwcService.STATUS_COMPLETE;
 
         data.reviewAwardProcessDescriptionHtml = scholarship.Review_Award_Process_Description__c;
 

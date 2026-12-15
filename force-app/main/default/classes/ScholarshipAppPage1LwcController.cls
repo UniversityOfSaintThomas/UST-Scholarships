@@ -56,6 +56,8 @@ public with sharing class ScholarshipAppPage1LwcController {
     /**
      * Mirrors SaveCriteria() in the VF controller: creates or updates the running user's
      * Scholarship_Applicant__c, stamps the start date once and sends the "started" email once.
+     * For an Emergency Grant it updates the in-progress application, or creates a new one when every earlier
+     * application is submitted, so each new application gets its own start date and "started" email.
      * Only the confirmation and self-reported values are accepted from the client.
      *
      * @param sid The scholarship id from the "sid" URL parameter.

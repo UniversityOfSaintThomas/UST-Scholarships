@@ -287,4 +287,49 @@ private class ScholarshipCompleteLwc_TEST {
         System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
         System.assertEquals(null, data.reviewAwardProcessDescriptionHtml);
     }
+
+    // ---- Emergency Grant: several applications per scholarship ----
+
+    private static Scholarship__c openEmergencyGrant() {
+        Id emergencyType = Schema.SObjectType.Scholarship__c.getRecordTypeInfosByDeveloperName()
+                .get(ScholarshipAppLwcService.EMERGENCY_GRANT_RECORD_TYPE).getRecordTypeId();
+        insert new Scholarship__c(Name = 'Complete Lwc EG Multi', RecordTypeId = emergencyType,
+                Open_Date__c = Date.today().addDays(-3), Close_Date__c = Date.today().addDays(3));
+        return scholarshipByName('Complete Lwc EG Multi');
+    }
+
+    @IsTest
+    static void buildPageData_emergencyGrant_showsTheNewestSubmittedApplicationWhileAnotherIsInProgress() {
+        Scholarship__c scholarship = openEmergencyGrant();
+        insert new List<Scholarship_Applicant__c>{
+                new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id, Scholarship_Complete__c = true,
+                        Scholarship_Date_Submitted__c = Datetime.now().addDays(-2), Recommender_Name__c = 'Older',
+                        Recommendation_Request_Date__c = Datetime.now().addDays(-2)),
+                new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id, Scholarship_Complete__c = true,
+                        Scholarship_Date_Submitted__c = Datetime.now().addDays(-1), Recommender_Name__c = 'Newest',
+                        Recommendation_Request_Date__c = Datetime.now().addDays(-1)),
+                new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id, Confirmed_Criteria__c = true)
+        };
+
+        Test.startTest();
+        ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_COMPLETE, data.status);
+        System.assertEquals(1, data.recommenders.size());
+        System.assertEquals('Newest', data.recommenders[0].name);
+    }
+
+    @IsTest
+    static void buildPageData_emergencyGrant_nothingSubmitted_returnsOpen() {
+        Scholarship__c scholarship = openEmergencyGrant();
+        createApplicant(scholarship, false);
+
+        Test.startTest();
+        ScholarshipAppCompleteLwcController.PageData data = pageData(scholarship);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, data.status);
+        System.assertEquals(null, data.reviewAwardProcessDescriptionHtml);
+    }
 }

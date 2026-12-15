@@ -942,4 +942,37 @@ private class ScholarshipEmergencyGrantLwc_TEST {
         System.assertEquals(null, badMonth);
         System.assertEquals(null, badHour);
     }
+
+    // ---- several applications per scholarship ----
+
+    @IsTest
+    static void getPageData_afterSubmitting_sendsTheStudentToPage1ForANewApplication() {
+        Scholarship__c scholarship = scholarshipByName(NAME_EMERGENCY);
+        createApplicant(scholarship, true);
+        submit(scholarship, completeAnswers(), new List<String>{'Groceries'}, null, null);
+
+        Test.startTest();
+        ScholarshipEmergencyGrantLwcController.PageData data = pageData(scholarship);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipEmergencyGrantLwcController.STATUS_CRITERIA_REQUIRED, data.status);
+    }
+
+    @IsTest
+    static void getPageData_withASubmittedAndAnInProgressApplication_showsTheInProgressOne() {
+        Scholarship__c scholarship = scholarshipByName(NAME_EMERGENCY);
+        insert new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id, Confirmed_Criteria__c = true,
+                Scholarship_Complete__c = true, Question_1_Answer__c = 'Old answer', Scholarship_Date_Started__c = Datetime.now().addDays(-2));
+        Scholarship_Applicant__c inProgress = new Scholarship_Applicant__c(Scholarship__c = scholarship.Id, Contact__c = student().Id,
+                Confirmed_Criteria__c = true, Question_1_Answer__c = 'New answer', Scholarship_Date_Started__c = Datetime.now().addDays(-1));
+        insert inProgress;
+
+        Test.startTest();
+        ScholarshipEmergencyGrantLwcController.PageData data = pageData(scholarship);
+        Test.stopTest();
+
+        System.assertEquals(ScholarshipAppLwcService.STATUS_OPEN, data.status);
+        System.assertEquals(inProgress.Id, data.applicantId);
+        System.assertEquals('New answer', data.questions[0].answer);
+    }
 }
