@@ -50,6 +50,20 @@ export function validateForSubmit({questions, selectedExpenses, otherExpense, co
 }
 
 /**
+ * The one rule Save & Finish Later enforces: when "Other" is checked, its text is needed.
+ *
+ * @param {{selectedExpenses: string[], otherExpense: string}} application What the applicant has on the page.
+ * @returns {{isValid: boolean, errors: Object<string, string>}} Keyed like validateForSubmit().
+ */
+export function validateForSave({selectedExpenses, otherExpense}) {
+    const errors = {};
+    if ((selectedExpenses || []).includes(OTHER_EXPENSE) && isBlank(otherExpense)) {
+        errors.expensesOther = OTHER_EXPENSE_MESSAGE;
+    }
+    return {isValid: Object.keys(errors).length === 0, errors};
+}
+
+/**
  * Turns the field names the server returns for an incomplete application into messages for the page.
  *
  * @param {string[]} invalidFields Field names such as "question:1" or "expenses".

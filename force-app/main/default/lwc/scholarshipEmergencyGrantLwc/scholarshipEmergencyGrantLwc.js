@@ -8,7 +8,7 @@ import attachDocuments from "@salesforce/apex/ScholarshipEmergencyGrantLwcContro
 import deleteDocument from "@salesforce/apex/ScholarshipEmergencyGrantLwcController.deleteDocument";
 import {countWords, helpClass, reduceError, setPageTitle} from "c/scholarshipAppLwcUtils";
 import {uploadHelpText} from "./documentHelpers";
-import {errorsFromInvalidFields, OTHER_EXPENSE, validateForSubmit} from "./emergencyGrantValidation";
+import {errorsFromInvalidFields, OTHER_EXPENSE, validateForSave, validateForSubmit} from "./emergencyGrantValidation";
 
 // Values returned by ScholarshipAppLwcService.getAccessStatus() plus the statuses specific to this page.
 const STATUS_OPEN = "OPEN";
@@ -20,6 +20,8 @@ const STATUS_NOT_EMERGENCY_GRANT = "NOT_EMERGENCY_GRANT";
 
 // The number of date and time pickers for the follow-up meeting.
 const MEETING_DATE_COUNT = 3;
+
+const MEETING_DATES_INVALID_MESSAGE = "Please correct the meeting dates and times above.";
 
 // Same wording as the inline confirmation (without its bold "Saved:" lead-in, which is the toast title).
 const SAVED_MESSAGE = "Your scholarship application has been saved and you can return to it at any time. " +
@@ -282,6 +284,18 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
     }
 
     /**
+     * Shows the error on each date and time picker the applicant has not filled in correctly, such as text the
+     * picker cannot read. Such a picker sends an empty value, so saving would quietly clear the slot.
+     *
+     * @returns {boolean} True when every picker holds a valid value or is empty.
+     */
+    meetingDatesValid() {
+        const inputs = [...this.template.querySelectorAll('lightning-input[data-id="meeting-date"]')];
+        // Check every picker (no short-circuit) so each bad one shows its message.
+        return inputs.reduce((valid, input) => input.reportValidity() && valid, true);
+    }
+
+    /**
      * lightning-file-upload has already stored the files on the applicant record. The server checks them (owner,
      * link, file type and the limit of documents) before they count as part of the application, and removes any
      * that fail.
@@ -378,6 +392,7 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
         this.saveError = "";
         this.saveConfirmed = false;
 
+        const datesValid = this.meetingDatesValid();
         const validation = validateForSubmit({
             questions: this.questions,
             selectedExpenses: this.selectedExpenses,
@@ -386,7 +401,10 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
             signature: this.signature
         });
         this.submitErrors = validation.errors;
-        if (!validation.isValid) {
+        if (!datesValid) {
+            this.saveError = MEETING_DATES_INVALID_MESSAGE;
+        }
+        if (!validation.isValid || !datesValid) {
             return;
         }
 
@@ -431,7 +449,19 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
         }
         this.saveError = "";
         this.saveConfirmed = false;
-        this.submitErrors = {};
+
+        const datesValid = this.meetingDatesValid();
+        const validation = validateForSave({
+            selectedExpenses: this.selectedExpenses,
+            otherExpense: this.otherExpense
+        });
+        this.submitErrors = validation.errors;
+        if (!datesValid) {
+            this.saveError = MEETING_DATES_INVALID_MESSAGE;
+        }
+        if (!validation.isValid || !datesValid) {
+            return;
+        }
         this.isSaving = true;
         let navigating = false;
         try {
