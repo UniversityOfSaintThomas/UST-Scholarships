@@ -40,6 +40,12 @@ describe("emergencyGrantValidation", () => {
             expect(validateForSubmit(complete({selectedExpenses: undefined})).errors).toEqual({expenses: EXPENSES_MESSAGE});
         });
 
+        it("does not require an expense when the scholarship offers none", () => {
+            expect(validateForSubmit(complete({expenseOptions: [], selectedExpenses: []}))).toEqual({isValid: true, errors: {}});
+            expect(validateForSubmit(complete({expenseOptions: ["Groceries"], selectedExpenses: []})).errors)
+                .toEqual({expenses: EXPENSES_MESSAGE});
+        });
+
         it("requires text when Other is checked", () => {
             const missing = validateForSubmit(complete({selectedExpenses: ["Groceries", "Other"], otherExpense: "   "}));
             const given = validateForSubmit(complete({selectedExpenses: ["Groceries", "Other"], otherExpense: "Car seat"}));

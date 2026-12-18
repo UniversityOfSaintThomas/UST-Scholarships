@@ -375,7 +375,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
 
         if (hasChanges) {
             try {
-                update toUpdate;
+                update as system toUpdate;
             } catch (DmlException ex) {
                 result.message = 'Scholarship not saved: ' + ex.getDmlMessage(0);
                 return result;
@@ -414,7 +414,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
         completion.Scholarship_Status__c = APPLICANT_STATUS_SUBMITTED;
         completion.Scholarship_Date_Submitted__c = Datetime.now();
         try {
-            update completion;
+            update as system completion;
         } catch (DmlException ex) {
             System.debug('Upsert Applicant exception: ' + ex.getMessage());
             result.message = 'Your application could not be submitted: ' + ex.getDmlMessage(0);
@@ -535,6 +535,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
                     WHERE LinkedEntityId = :applicantId
                     AND ContentDocumentId = :documentId
                     AND ContentDocument.Title LIKE :DOCUMENT_TITLE_PATTERN
+                    WITH SYSTEM_MODE
             ];
         }
         if (links.isEmpty()) {
@@ -548,7 +549,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
                 delete [SELECT Id FROM ContentDocument WHERE Id = :documentId];
             } else {
                 // A file the applicant does not own cannot be deleted, so only its link to the application is removed.
-                delete links;
+                delete as system links;
             }
         } catch (DmlException ex) {
             result.message = 'The document could not be deleted. ' + ex.getDmlMessage(0);
@@ -563,8 +564,8 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
 
     /**
      * The completeness rules for Save & Submit: every question the scholarship asks is required, at least one
-     * expense is required and "Other" needs its text, and the initials are required when the scholarship has a
-     * completion statement. Documents are optional.
+     * expense is required (when the scholarship offers any) and "Other" needs its text, and the initials are
+     * required when the scholarship has a completion statement. Documents are optional.
      *
      * @param scholarship The scholarship being applied for.
      * @param applicant The applicant as stored.
@@ -581,8 +582,10 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
             }
         }
 
-        ExpenseSelection saved = parseExpenses(applicant.Emergency_Grant_Eligible_Expenses__c, expenseOptions(scholarship));
-        if (saved.selected.isEmpty()) {
+        // The expense question is only asked when the scholarship offers at least one expense.
+        List<String> options = expenseOptions(scholarship);
+        ExpenseSelection saved = parseExpenses(applicant.Emergency_Grant_Eligible_Expenses__c, options);
+        if (!options.isEmpty() && saved.selected.isEmpty()) {
             check.invalidFields.add('expenses');
             check.messages.add('Please select at least one expense.');
         } else if (saved.selected.contains(OTHER_EXPENSE) && String.isBlank(saved.other)) {
@@ -694,24 +697,26 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
 
     /**
      * The expenses an applicant can check: the values selected on the scholarship's Emergency Grant Eligible
-     * Expenses, in picklist order. When none are selected, every active picklist value is offered.
+     * Expenses, in picklist order. When none are selected, no expenses are offered and the question is not shown.
      *
      * @param scholarship The scholarship being applied for.
-     * @return The expense values to show as checkboxes.
+     * @return The expense values to show as checkboxes, empty when none are selected on the scholarship.
      */
     @TestVisible
     private static List<String> expenseOptions(Scholarship__c scholarship) {
-        Set<String> chosen = new Set<String>();
+        List<String> options = new List<String>();
         String selectedOnScholarship = scholarship.Emergency_Grant_Eligible_Expenses__c;
-        if (String.isNotBlank(selectedOnScholarship)) {
-            for (String value : selectedOnScholarship.split(';')) {
-                chosen.add(value.trim());
-            }
+        if (String.isBlank(selectedOnScholarship)) {
+            return options;
         }
 
-        List<String> options = new List<String>();
+        Set<String> chosen = new Set<String>();
+        for (String value : selectedOnScholarship.split(';')) {
+            chosen.add(value.trim());
+        }
+
         for (Schema.PicklistEntry entry : Scholarship__c.Emergency_Grant_Eligible_Expenses__c.getDescribe().getPicklistValues()) {
-            if (entry.isActive() && (chosen.isEmpty() || chosen.contains(entry.getValue()))) {
+            if (entry.isActive() && chosen.contains(entry.getValue())) {
                 options.add(entry.getValue());
             }
         }
@@ -881,6 +886,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
                 FROM ContentDocumentLink
                 WHERE LinkedEntityId = :applicantId
                 AND ContentDocument.Title LIKE :DOCUMENT_TITLE_PATTERN
+                WITH SYSTEM_MODE
         ]) {
             DocumentInfo info = new DocumentInfo();
             info.documentId = link.ContentDocumentId;
@@ -905,6 +911,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
                 FROM ContentDocumentLink
                 WHERE LinkedEntityId = :linkedEntityId
                 AND ContentDocumentId IN :documentIds
+                WITH SYSTEM_MODE
         ]) {
             linked.add(link.ContentDocumentId);
         }
@@ -918,6 +925,7 @@ public with sharing class ScholarshipEmergencyGrantLwcController {
                 FROM ContentVersion
                 WHERE ContentDocumentId IN :linked
                 AND IsLatest = TRUE
+                WITH SYSTEM_MODE
         ]) {
             if (version.ContentDocument.OwnerId == UserInfo.getUserId()) {
                 owned.put(version.ContentDocumentId, version);

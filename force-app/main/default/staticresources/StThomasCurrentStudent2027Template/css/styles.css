@@ -1,0 +1,1468 @@
+/*! normalize.css v8.0.0 | MIT License | github.com/necolas/normalize.css */
+html {
+    line-height: 1.15;
+    -webkit-text-size-adjust: 100%
+}
+
+a {
+    background-color: transparent
+}
+
+button, input {
+    font-size: 100%;
+    line-height: 1.15;
+    margin: 0
+}
+
+button, input {
+    overflow: visible
+}
+
+button {
+    text-transform: none
+}
+
+[type=button], button {
+    -webkit-appearance: button
+}
+
+[type=button]::-moz-focus-inner, [type=submit]::-moz-focus-inner, button::-moz-focus-inner {
+    border-style: none;
+    padding: 0
+}
+
+[type=button]:-moz-focusring, [type=submit]:-moz-focusring, button:-moz-focusring {
+    outline: 1px dotted ButtonText
+}
+
+[type=search] {
+    -webkit-appearance: textfield;
+    outline-offset: -2px
+}
+
+[type=search]::-webkit-search-decoration {
+    -webkit-appearance: none
+}
+
+::-webkit-file-upload-button {
+    -webkit-appearance: button;
+    font: inherit
+}
+
+[hidden] {
+    display: none
+}
+
+html {
+    font-size: 100%
+}
+
+body {
+    padding: 0;
+    background: #fefefe;
+    font-family: Helvetica Neue, Helvetica, Roboto, Arial, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #0a0a0a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale
+}
+
+button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    line-height: 1;
+    cursor: auto
+}
+
+button, input {
+    font-family: inherit
+}
+
+.button {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 1rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    transition: background-color .25s ease-out, color .25s ease-out;
+    font-family: inherit;
+    font-size: .9rem;
+    -webkit-appearance: none;
+    line-height: 1;
+    text-align: center;
+    cursor: pointer;
+    padding: .85em 1em
+}
+
+.button {
+    background-color: #1779ba;
+    color: #fefefe
+}
+
+.button:focus, .button:hover {
+    background-color: rgb(19.55, 102.85, 158.1);
+    color: #fefefe
+}
+
+ .button.clear:focus, .button.clear:hover {
+    border-color: transparent;
+    background-color: transparent
+}
+
+.button.clear:focus, .button.clear:hover {
+    color: rgb(11.5, 60.5, 93)
+}
+
+a.button:focus, a.button:hover {
+    text-decoration: none
+}
+
+.label {
+    display: inline-block;
+    padding: .33333rem .5rem;
+    border-radius: 0;
+    font-size: .8rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: default
+}
+
+.label {
+    background: #1779ba;
+    color: #fefefe
+}
+
+.menu {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap
+}
+
+.menu .button, .menu a {
+    line-height: 1;
+    text-decoration: none;
+    display: block;
+    padding: .7rem 1rem
+}
+
+.menu a, .menu button, .menu input {
+    margin-bottom: 0
+}
+
+.menu input {
+    display: inline-block
+}
+
+.menu {
+    flex-wrap: wrap;
+    flex-direction: row
+}
+
+.menu .active > a {
+    background: #1779ba;
+    color: #fefefe
+}
+
+.visible {
+    visibility: visible
+}
+
+ul {
+    padding-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    list-style-type: none;
+    counter-reset: count
+}
+
+li {
+    display: block;
+    counter-increment: count
+}
+
+svg {
+    display: block;
+    max-width: 100%
+}
+
+[type=color], [type=search], [type=tel], [type=text], [type=url], label {
+    display: block;
+    width: 100%
+}
+
+button {
+    padding: 0;
+    border-width: 0
+}
+
+html {
+    box-sizing: border-box
+}
+
+*, :after, :before {
+    box-sizing: inherit
+}
+
+body {
+    margin: 0
+}
+
+::-moz-selection {
+    background-color: #b2d7ff
+}
+
+::selection {
+    background-color: #b2d7ff
+}
+
+h3, h5 {
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: inherit
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: .8rem
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+button {
+    font-family: inherit;
+    font-size: inherit
+}
+
+/* ==========================================================================
+   Typekit fonts (lato + lora) folded in as @font-face.
+   Previously loaded via an external typekit <link> (https://use.typekit.net/hcg6hzb.css).
+   That external stylesheet is no longer injected; these rules reference the same
+   Adobe/typekit woff2 assets directly so var(--lato)/var(--lora) resolve to the
+   correct fonts. woff2 is universally supported by every browser Experience Cloud
+   targets, so only the woff2 sources are kept.
+   ========================================================================== */
+@font-face {
+    font-family: "lato";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/180254/00000000000000000001522c/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lato";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/220823/000000000000000000015231/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lato";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/bdde80/00000000000000000001522d/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lato";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/6c7e72/000000000000000000015232/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i7&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lora";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/caa43e/00000000000000007735a0c5/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lora";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/5a8032/00000000000000007735a0d8/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lora";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/390423/00000000000000007735a0c9/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3") format("woff2");
+}
+@font-face {
+    font-family: "lora";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("https://use.typekit.net/af/6cc64c/00000000000000007735a0d2/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i7&v=3") format("woff2");
+}
+
+@font-face {
+    font-family: Lato Regular;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/fonts/S6uyw4BMUTPHjxAwXiWtFCfQ7A.woff2) format("woff2");
+    unicode-range: U+0100-024f, U+0259, U+1e??, U+2020, U+20a0-20ab, U+20ad-20cf, U+2113, U+2c60-2c7f, U+a720-a7ff
+}
+
+@font-face {
+    font-family: Lato Regular;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/fonts/S6uyw4BMUTPHjx4wXiWtFCc.woff2) format("woff2");
+    unicode-range: U+00??, U+0131, U+0152-0153, U+02bb-02bc, U+02c6, U+02da, U+02dc, U+2000-206f, U+2074, U+20ac, U+2122, U+2191, U+2193, U+2212, U+2215, U+feff, U+fffd
+}
+
+.button + .button {
+    margin-top: 15px
+}
+
+.form {
+    padding: 50px 0
+}
+
+.form label {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: Lato Regular, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: .025rem;
+    color: #8348ad;
+    position: absolute;
+    top: 22px;
+    left: 18px;
+    width: auto;
+    z-index: 0;
+    transition: transform .3s ease;
+    transform-origin: top left
+}
+
+.form label::-webkit-input-placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400
+}
+
+.form label:-ms-input-placeholder {
+    font-weight: 400
+}
+
+.form label::-ms-input-placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400
+}
+
+.form label::placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400
+}
+
+.form label:-ms-input-placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400 !important
+}
+
+@media print, screen and (min-width: 64em) {
+    .form label {
+        font-size: 1.125rem;
+        letter-spacing: .028125rem
+    }
+}
+
+@media print, screen and (min-width: 40em) {
+    .form label {
+        top: 30px;
+        left: 25px
+    }
+}
+
+.form input:not([type=checkbox]):not([type=radio]) {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: Lato Regular, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: .025rem;
+    line-height: 1.25;
+    width: 100%;
+    padding: 20px;
+    margin-bottom: 1rem;
+    color: #510c76;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    background-color: transparent;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none
+}
+
+.form input:not([type=checkbox]):not([type=radio])::-webkit-input-placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400
+}
+
+.form input:not([type=checkbox]):not([type=radio]):-ms-input-placeholder {
+    font-weight: 400
+}
+
+.form input:not([type=checkbox]):not([type=radio])::-ms-input-placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400
+}
+
+.form input:not([type=checkbox]):not([type=radio])::placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400
+}
+
+.form input:not([type=checkbox]):not([type=radio]):-ms-input-placeholder {
+    font-family: Lato Regular, sans-serif;
+    font-weight: 400 !important
+}
+
+@media print, screen and (min-width: 64em) {
+    .form input:not([type=checkbox]):not([type=radio]) {
+        font-size: 1.125rem;
+        letter-spacing: .028125rem
+    }
+}
+
+.form input:not([type=checkbox]):not([type=radio])::-webkit-input-placeholder {
+    color: #8348ad;
+    line-height: 1.25
+}
+
+.form input:not([type=checkbox]):not([type=radio]):-ms-input-placeholder {
+    color: #8348ad
+}
+
+.form input:not([type=checkbox]):not([type=radio])::-ms-input-placeholder {
+    color: #8348ad;
+    line-height: 1.25
+}
+
+.form input:not([type=checkbox]):not([type=radio])::placeholder {
+    color: #8348ad;
+    line-height: 1.25
+}
+
+.form input:not([type=checkbox]):not([type=radio]):-ms-input-placeholder {
+    color: #8348ad !important;
+    line-height: 1.25
+}
+
+@media print, screen and (min-width: 40em) {
+    .form input:not([type=checkbox]):not([type=radio]) {
+        padding: 25px;
+        margin-bottom: 1.5rem
+    }
+}
+
+.form input[type=submit]:active, .form input[type=submit]:focus, .form input[type=submit]:hover {
+    background-color: #8348ad !important
+}
+
+#app {
+    padding-top: 80px
+}
+
+@media print, screen and (min-width: 64em) {
+    #app {
+        padding-top: 145px
+    }
+}
+
+.js-header > #app {
+    padding-top: 0
+}
+
+.header {
+    width: 100%;
+    height: 80px;
+    background-color: #fff;
+    transition: background .4s ease, background-color .4s ease;
+    overflow-y: hidden
+}
+
+@media print, screen and (min-width: 64em) {
+    .header {
+        height: 97px
+    }
+}
+
+.search {
+    min-height: calc(100vh - 350px);
+    padding: 150px 0 50px;
+    background-color: #fff
+}
+
+.search .button {
+    width: 100%;
+    margin-bottom: .25rem
+}
+
+@media print, screen and (min-width: 64em) {
+    .search .button {
+        width: 18.75rem;
+        max-width: 100%
+    }
+}
+
+.footer {
+    position: relative;
+    margin: 0;
+    padding: 40px 0 0;
+    overflow: hidden;
+    border-top: 1px solid #ddd
+}
+
+@media screen and (min-width: 75em) {
+    .footer:after {
+        position: absolute;
+        right: -50px;
+        bottom: 0;
+        z-index: -1;
+        width: 260px;
+        height: 320px;
+        pointer-events: none;
+        content: "";
+        background-image: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/lines-corner-small.svg);
+        background-repeat: no-repeat;
+        transform: rotate(10deg)
+    }
+}
+
+.footer .button {
+    min-width: 190px;
+    padding: 10.5px 10px
+}
+
+@media print, screen and (min-width: 64em) {
+    .footer .button {
+        min-width: 220px;
+        padding: 10.5px 32px
+    }
+}
+
+:root {
+    --black: #000;
+    --black-20: rgba(0, 0, 0, 0.2);
+    --white: #fff;
+    --white-25: hsla(0, 0%, 100%, 0.1450980392156863);
+    --white-75: hsla(0, 0%, 100%, 0.4588235294117647);
+    --purple: #59007b;
+    --purple-lt: #982eb4;
+    --purple-dk: #340e51;
+    --lora: "lora", sans-serif;
+    --lato: "lato", sans-serif;
+    --gutter: clamp(1rem, 3.333vw + 0.333rem, 3rem);
+    --container: max(var(--gutter), calc(50% - 42rem));
+    --space-fw: clamp(3rem, 8vw, 4rem);
+    --transition: 300ms ease;
+    --shadow: 0 1rem 1.5rem var(--black-20);
+    --heading-color: var(--black);
+    cursor: auto;
+    scroll-behavior: smooth
+}
+
+@media print {
+    :root * {
+        color: var(--black) !important
+    }
+}
+
+.Footer, .Header {
+    font-family: var(--lato);
+    font-size: clamp(1rem, .208vw + .958rem, 1.125rem);
+    line-height: 1.5;
+    position: relative;
+    z-index: 3
+}
+
+.Footer :\--heading, .Header :\--heading {
+    margin: 1.25em 0 .625em
+}
+
+.Footer :where(svg:not([fill])), .Header :where(svg:not([fill])) {
+    fill: currentColor;
+    height: auto
+}
+
+.Footer .h3, .Header .h3 {
+    color: var(--heading-color);
+    font-family: var(--lora);
+    font-size: clamp(1.5rem, 1.3vw + 1.2rem, 2.25rem);
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.35
+}
+
+.Footer .h4:not(.large-custom-only), .Header .h4:not(.large-custom-only) {
+    color: var(--heading-color);
+    font-family: var(--lora);
+    font-size: clamp(1.375rem, .6vw + 1.2rem, 1.75rem);
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.45
+}
+
+.Footer .h5, .Header .h5 {
+    color: var(--heading-color);
+    font-family: var(--lora);
+    font-size: clamp(1.25rem, .4vw + 1.2rem, 1.5rem);
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.45
+}
+
+.Footer button, .Header button {
+    cursor: pointer
+}
+
+.Footer .Button, .Header .Button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    margin: 0 1rem 1rem 0;
+    transition: background-color var(--transition), all .3s ease-in;
+    background-color: var(--purple-lt);
+    color: var(--white);
+    text-align: center;
+    text-decoration: none;
+    overflow: hidden;
+    width: 100%;
+    z-index: 1 !important
+}
+
+.Footer .Button:hover, .Header .Button:hover {
+    transition: all .3s ease-in
+}
+
+@media (min-width: 64em) {
+    .Footer .Button, .Header .Button {
+        width: auto
+    }
+}
+
+.Footer .Button--pill, .Header .Button--pill {
+    background-color: var(--purple);
+    border-radius: 10rem;
+    padding: .25rem .75rem;
+    font-size: .875rem
+}
+
+.Footer .Button--pill:hover, .Header .Button--pill:hover {
+    background-color: var(--purple-lt)
+}
+
+.screen-reader-text:not(:focus,:active) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    -webkit-clip-path: inset(50%);
+    clip-path: inset(50%);
+    white-space: nowrap
+}
+
+.zero > :first-child {
+    margin-top: 0
+}
+
+.zero > :last-child {
+    margin-bottom: 0
+}
+
+.link-underline {
+    --underline-color: transparent;
+    --underline-hover: currentcolor;
+    --underline-height: 0.0625em;
+    align-items: center;
+    gap: 0;
+    transition: background-position var(--transition);
+    background-image: linear-gradient(90deg, var(--underline-hover) 50%, var(--underline-color) 0);
+    background-position: 100% 100%;
+    background-size: 200% var(--underline-height);
+    background-repeat: no-repeat;
+    text-decoration: none
+}
+
+.link-underline span {
+    height: 1em;
+    width: 1em;
+    display: inline-block
+}
+
+ .link-underline:hover {
+    background-position: 0 100%
+}
+
+.link-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    color: inherit;
+    margin-left: 1.75rem
+}
+
+.link-info:before {
+    content: "";
+    position: absolute;
+    display: block;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -1.75rem;
+    background: var(--underline-hover);
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/info.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/info.svg) center no-repeat
+}
+
+.link-heart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    color: inherit;
+    margin-left: 1.75rem
+}
+
+.link-heart:before {
+    content: "";
+    position: absolute;
+    display: block;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -1.75rem;
+    background: var(--underline-hover);
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/heart.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/heart.svg) center no-repeat
+}
+
+.link-news {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    color: inherit;
+    margin-left: 1.75rem
+}
+
+.link-news:before {
+    content: "";
+    position: absolute;
+    display: block;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -1.75rem;
+    background: var(--underline-hover);
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/news.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/news.svg) center no-repeat
+}
+
+@media (min-width: 64em) {
+    .small-only {
+        display: none !important;
+        visibility: hidden !important
+    }
+}
+
+.large-only {
+    display: none !important;
+    visibility: hidden
+}
+
+@media (min-width: 64em) {
+    .large-only {
+        display: flex !important;
+        visibility: visible
+    }
+}
+
+[data-search-active] {
+    overflow: hidden
+}
+
+[data-search-active] .Header__main {
+    background: var(--purple-dk)
+}
+
+[data-search-active] .Header__search-toggle:before {
+    background: var(--white)
+}
+
+[data-search-active] .Header__logo, [data-search-active] .Header__menu-toggle {
+    opacity: 0;
+    visibility: hidden
+}
+
+.Header {
+    display: contents;
+    height: 4.5rem
+}
+
+@media (min-width: 64em) {
+    .Header {
+        height: 9rem
+    }
+}
+
+.Header__sentinel {
+    position: absolute;
+    height: inherit
+}
+
+.Header__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--white);
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    box-shadow: var(--shadow)
+}
+
+@media (min-width: 64em) {
+    .Header__main {
+        position: relative;
+        padding-top: 3.5rem;
+        padding-inline: var(--container);
+        box-shadow: unset
+    }
+}
+
+.Header__main:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    z-index: -1
+}
+
+@media (min-width: 64em) {
+    .Header__main:before {
+        display: none
+    }
+}
+
+.Header__logo {
+    position: relative;
+    width: 12.5rem;
+    margin-inline: 1.5rem
+}
+
+@media (min-width: 64em) {
+    .Header__logo {
+        width: 14rem;
+        margin-left: 0
+    }
+}
+
+.Header__menu-toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 4.5rem;
+    padding: 0;
+    border: 0;
+    transition: background-color var(--transition);
+    background: transparent
+}
+
+@media (min-width: 64em) {
+    .Header__menu-toggle {
+        display: none
+    }
+}
+
+.Header__menu-toggle:before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    transition: background-color var(--transition);
+    background: var(--purple-dk);
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/menu.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/menu.svg) center no-repeat
+}
+
+.Header__menu-toggle[aria-expanded=true]:before {
+    width: 1rem;
+    height: 1rem;
+    background: var(--purple-dk);
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/close.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/close.svg) center no-repeat
+}
+
+@media (min-width: 64em) {
+    .Header__group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 3.5rem;
+        padding-inline: var(--container);
+        background: var(--purple);
+        color: var(--white);
+        font-size: .875rem
+    }
+}
+
+.Header__audience {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 0;
+    color: var(--white)
+}
+
+@media (min-width: 64em) {
+    .Header__audience {
+        flex-direction: row;
+        margin: 0 1.5rem 0 0;
+        gap: .5rem
+    }
+}
+
+.Header__audience li {
+    position: relative;
+    margin: 0
+}
+
+@media (min-width: 64em) {
+    .Header__audience li {
+        display: flex;
+        align-items: center;
+        padding-left: 1.5rem
+    }
+
+    .Header__audience li:before {
+        position: absolute;
+        content: " ";
+        width: 1.25rem;
+        height: 85%;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: linear-gradient(-65deg, transparent 49%, hsla(0, 0%, 100%, .8) 50%, transparent 51%)
+    }
+
+    .Header__audience li:first-child {
+        padding-left: 0
+    }
+
+    .Header__audience li:first-child:before {
+        display: none
+    }
+}
+
+.Header__audience a {
+    padding-bottom: .25em;
+    font-weight: 400;
+    color: #fff
+}
+
+.Header__actions-wrapper {
+    display: flex;
+    gap: 2rem
+}
+
+.Header__actions {
+    --underline-color: var(--white);
+    --underline-hover: currentcolor;
+    margin: 2rem 0;
+    padding: 0
+}
+
+@media (min-width: 64em) {
+    .Header__actions {
+        --underline-color: var(--purple-dk);
+        --underline-hover: currentcolor;
+        display: flex;
+        gap: 1.5rem;
+        margin: 0 0 0 auto
+    }
+}
+
+@media (min-width: 64em) {
+    .Header__actions li {
+        margin: 0
+    }
+}
+
+.Header__actions a {
+    display: flex;
+    align-items: center;
+    color: var(--white)
+}
+
+.Header__search-toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    order: -1;
+    width: 3rem;
+    height: 3rem;
+    margin-left: .5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    transition: transform var(--transition)
+}
+
+@media (min-width: 64em) {
+    .Header__search-toggle {
+        position: relative;
+        z-index: 1;
+        order: unset
+    }
+}
+
+.Header__search-toggle:before {
+    content: "";
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--purple-dk);
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/search.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/search.svg) center no-repeat
+}
+
+.Header__search-toggle[aria-expanded=true]:before {
+    width: 1rem;
+    height: 1rem;
+    -webkit-mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/close.svg) center no-repeat;
+    mask: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/close.svg) center no-repeat
+}
+
+@media (min-width: 64em) {
+    .Header__search-toggle[aria-expanded=true]:before {
+        width: 1.5rem;
+        height: 1.5rem;
+        background: var(--white)
+    }
+}
+
+.Header__search-toggle:hover {
+    transform: scale(1.2)
+}
+
+.Header__search-container {
+    gap: 2rem;
+    display: flex;
+    flex-direction: column
+}
+
+.Header__search {
+    --heading-color: var(--white);
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 100vh;
+    padding: 1.5rem;
+    transition: transform var(--transition), visibility var(--transition), opacity var(--transition);
+    background-color: var(--purple-dk);
+    visibility: hidden;
+    opacity: 0;
+    z-index: -2
+}
+
+@media (min-width: 64em) {
+    .Header__search {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        top: 0;
+        right: 0;
+        left: auto;
+        width: 100vw;
+        padding: 0;
+        transform: none;
+        transition: background-color var(--transition), width var(--transition), visibility var(--transition), opacity var(--transition);
+        overflow: hidden;
+        z-index: auto
+    }
+}
+
+[aria-expanded=true] + .Header__search {
+    transform: none;
+    visibility: visible;
+    opacity: 1
+}
+
+@media (min-width: 64em) {
+    [aria-expanded=true] + .Header__search {
+        width: 100vw;
+        height: 100vh
+    }
+}
+
+.Header__form {
+    display: flex;
+    background: var(--white)
+}
+
+@media (min-width: 64em) {
+    .Header__form {
+        min-width: 50vw
+    }
+}
+
+.Header__label {
+    flex-grow: 1
+}
+
+.Header__input {
+    width: 100%;
+    height: 100%;
+    padding: 0 1.5rem;
+    border: 0;
+    background-color: transparent;
+    color: var(--black)
+}
+
+.Header__input::-webkit-input-placeholder {
+    opacity: 1
+}
+
+.Header__input:-ms-input-placeholder {
+    opacity: 1
+}
+
+.Header__input::-ms-input-placeholder {
+    opacity: 1
+}
+
+.Header__input::placeholder {
+    opacity: 1
+}
+
+@media (min-width: 64em) {
+    .Header__input {
+        padding: 1.5rem
+    }
+}
+
+.Header__submit {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    padding: .875rem;
+    border: 0
+}
+
+@media (min-width: 64em) {
+    .Header__submit {
+        height: 4.5rem
+    }
+}
+
+.Header__popular-title {
+    margin-bottom: 1rem
+}
+
+.Header__popular {
+    color: var(--white)
+}
+
+.Footer {
+    margin-top: 1rem;
+    position: relative;
+    padding-inline: var(--container);
+    background-color: var(--purple-dk);
+    background-image: url(https://capricorn-static-files.aws.stthomas.edu/capricorn-static-files/svgs/logo-shield.svg);
+    background-position: right -10rem bottom 10rem;
+    background-size: 20rem auto;
+    background-repeat: no-repeat;
+    color: var(--white);
+    overflow: hidden
+}
+
+.Footer .Button {
+    width: 100%;
+    border: 2px solid transparent
+}
+
+.Footer .Button:hover {
+    border: 2px solid var(--purple-lt)
+}
+
+@media (min-width: 64em) {
+    .Footer .Button {
+        width: auto
+    }
+}
+
+@media (min-width: 64em) {
+    .Footer {
+        display: grid;
+        grid-template-columns:1fr 2fr;
+        gap: 4rem;
+        background-position: right -10rem center;
+        background-color: var(--purple-dk)
+    }
+}
+
+.Footer a:not(.Button,.Footer__icon) {
+    color: inherit
+}
+
+.Footer__contact {
+    position: relative;
+    background-color: var(--purple);
+    padding-block: 2rem 0
+}
+
+.Footer__contact p {
+    margin: 2.5rem 0
+}
+
+.Footer__contact:before {
+    left: -100vw
+}
+
+.Footer__contact:after, .Footer__contact:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 100vw;
+    background-color: var(--purple);
+    z-index: 1
+}
+
+.Footer__contact:after {
+    right: -100vw
+}
+
+@media (min-width: 64em) {
+    .Footer__contact {
+        padding-block: var(--space-fw);
+        padding-right: 4rem
+    }
+
+    .Footer__contact:after {
+        display: none
+    }
+}
+
+.Footer__logo {
+    display: block;
+    max-width: 15rem
+}
+
+.Footer__main {
+    padding-block: 0 var(--space-fw)
+}
+
+@media (min-width: 64em) {
+    .Footer__main {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding-block: var(--space-fw);
+        background: none
+    }
+}
+
+@media (min-width: 32em) {
+    .Footer__nav-block {
+        display: flex;
+        gap: 3rem
+    }
+}
+
+@media (min-width: 64em) {
+    .Footer__nav-block {
+        flex-direction: column
+    }
+}
+
+.Footer__nav {
+    border-bottom: 2px solid var(--white-25);
+    padding-bottom: 3rem;
+    margin-bottom: 2rem
+}
+
+@media (min-width: 32em) {
+    .Footer__nav {
+        border: none;
+        margin-bottom: 0
+    }
+}
+
+@media (min-width: 64em) {
+    .Footer__nav {
+        column-count: 2;
+        margin-top: 2rem;
+        width: 100%
+    }
+}
+
+.Footer__nav ul {
+    margin: 0;
+    padding: 0
+}
+
+.Footer__nav li {
+    margin-bottom: 1rem
+}
+
+.Footer__link {
+    font-size: 1rem
+}
+
+.Footer__social {
+    display: flex;
+    align-self: flex-start;
+    gap: 1rem;
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    border-bottom: 2px solid var(--white-25);
+    padding-bottom: 2rem
+}
+
+@media (min-width: 64em) {
+    .Footer__social {
+        border: none;
+        padding: 0;
+        margin-bottom: 0
+    }
+}
+
+.Footer__icon {
+    position: relative;
+    width: 2.5rem;
+    padding: .5rem;
+    border: .125rem solid var(--white);
+    border-radius: 50%;
+    transition: color var(--transition);
+    background: var(--white);
+    color: var(--purple);
+    aspect-ratio: 1
+}
+
+.Footer__icon:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform var(--transition);
+    background: var(--purple)
+}
+
+.Footer__icon svg {
+    position: relative
+}
+
+.Footer__icon:hover {
+    color: var(--white)
+}
+
+.Footer__icon:hover:before {
+    transform: none
+}
+
+.Footer__legal {
+    margin-top: 3rem
+}
+
+.Footer__legal, .Footer__legal a {
+    font-weight: 400
+}
+
+.Footer__links {
+    margin-top: auto
+}
+
+.Footer__links ul {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style-type: none
+}
+
+.Footer__links li {
+    font-size: .875rem
+}
+
+@media (min-width: 32em) {
+    .Footer__links {
+        margin-top: 0
+    }
+}
+
+@media (min-width: 64em) {
+    .Footer__links {
+        margin-top: auto
+    }
+
+    .Footer__links ul {
+        flex-direction: row;
+        gap: .5rem 2rem
+    }
+
+    .Footer__links li {
+        margin-bottom: 0
+    }
+}
+
+.Footer__back-to-top {
+    position: absolute;
+    bottom: 1rem;
+    right: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    font-size: 1rem
+}
+
+.Footer__back-to-top span {
+    width: 2.5rem;
+    height: 2.5rem
+}
+
+.Footer__back-to-top:hover {
+    text-decoration: underline
+}
+
+@media (min-width: 64em) {
+    .Footer__back-to-top {
+        bottom: unset;
+        top: 2rem;
+        flex-direction: row
+    }
+}

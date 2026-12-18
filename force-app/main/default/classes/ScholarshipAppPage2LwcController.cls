@@ -413,7 +413,7 @@ public with sharing class ScholarshipAppPage2LwcController {
 
         if (hasChanges) {
             try {
-                update toUpdate;
+                update as system toUpdate;
             } catch (DmlException ex) {
                 result.message = 'Scholarship not saved: ' + ex.getDmlMessage(0);
                 return result;
@@ -480,7 +480,7 @@ public with sharing class ScholarshipAppPage2LwcController {
             Scholarship_Applicant__c toUpdate = new Scholarship_Applicant__c(Id = context.applicant.Id);
             toUpdate.put('Essay_' + n + '_Uploaded__c', true);
             toUpdate.put('Essay_' + n + '_Uploaded_Orig_Filename__c', filename);
-            update toUpdate;
+            update as system toUpdate;
         } catch (DmlException ex) {
             Database.rollback(savepoint);
             discardFile(documentId);
@@ -521,6 +521,7 @@ public with sharing class ScholarshipAppPage2LwcController {
                 FROM ContentDocumentLink
                 WHERE LinkedEntityId = :applicantId
                 AND ContentDocument.Title LIKE :filePattern
+                WITH SYSTEM_MODE
         ]) {
             if (link.ContentDocument.OwnerId == userId) {
                 ownFileIds.add(link.ContentDocumentId);
@@ -536,6 +537,7 @@ public with sharing class ScholarshipAppPage2LwcController {
                 FROM Attachment
                 WHERE ParentId = :applicantId
                 AND Name LIKE :attachmentPattern
+                WITH SYSTEM_MODE
         ];
 
         SavePoint savepoint = Database.setSavepoint();
@@ -545,15 +547,15 @@ public with sharing class ScholarshipAppPage2LwcController {
             }
             // Files the applicant does not own cannot be deleted, so only their link to the application is removed.
             if (!otherLinks.isEmpty()) {
-                delete otherLinks;
+                delete as system otherLinks;
             }
             if (!legacyAttachments.isEmpty()) {
-                delete legacyAttachments;
+                delete as system legacyAttachments;
             }
             Scholarship_Applicant__c toUpdate = new Scholarship_Applicant__c(Id = applicantId);
             toUpdate.put('Essay_' + n + '_Uploaded__c', false);
             toUpdate.put('Essay_' + n + '_Uploaded_Orig_Filename__c', null);
-            update toUpdate;
+            update as system toUpdate;
         } catch (DmlException ex) {
             Database.rollback(savepoint);
             result.message = 'The essay file could not be deleted. ' + ex.getDmlMessage(0);
@@ -607,7 +609,7 @@ public with sharing class ScholarshipAppPage2LwcController {
         toUpdate.put(recommenderField(n, '_Name__c'), recommenderName);
         toUpdate.put(recommenderField(n, '_Email__c'), recommenderEmail);
         try {
-            update toUpdate;
+            update as system toUpdate;
         } catch (DmlException ex) {
             result.message = 'Recommender information not saved. No Request Sent. ' + ex.getDmlMessage(0);
             return result;
@@ -668,7 +670,7 @@ public with sharing class ScholarshipAppPage2LwcController {
         completion.Scholarship_Status__c = APPLICANT_STATUS_SUBMITTED;
         completion.Scholarship_Date_Submitted__c = Datetime.now();
         try {
-            update completion;
+            update as system completion;
         } catch (DmlException ex) {
             System.debug('Upsert Applicant exception: ' + ex.getMessage());
             result.message = 'Your application could not be submitted: ' + ex.getDmlMessage(0);
@@ -781,7 +783,7 @@ public with sharing class ScholarshipAppPage2LwcController {
         Scholarship_Applicant__c dateUpdate = new Scholarship_Applicant__c(Id = context.applicant.Id);
         dateUpdate.put(recommenderDateField(n), sentOn);
         try {
-            update dateUpdate;
+            update as system dateUpdate;
         } catch (DmlException ex) {
             System.debug('Request email sent but recommendation request date not saved: ' + ex.getMessage());
             outcome.errorMessage = 'Request email sent but recommendation request date not saved';
@@ -903,6 +905,7 @@ public with sharing class ScholarshipAppPage2LwcController {
                 FROM ContentDocumentLink
                 WHERE LinkedEntityId = :linkedEntityId
                 AND ContentDocumentId = :documentId
+                WITH SYSTEM_MODE
         ];
         if (links.isEmpty()) {
             return null;
@@ -912,6 +915,7 @@ public with sharing class ScholarshipAppPage2LwcController {
                 FROM ContentVersion
                 WHERE ContentDocumentId = :documentId
                 AND IsLatest = TRUE
+                WITH SYSTEM_MODE
         ];
         if (versions.isEmpty() || versions[0].ContentDocument.OwnerId != UserInfo.getUserId()) {
             return null;

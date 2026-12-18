@@ -63,7 +63,7 @@ public with sharing class scholarshipEligibleListViewController {
         }
 
         try {
-            apps = Database.query(appsQuery);
+            apps = Database.query(appsQuery, AccessLevel.SYSTEM_MODE);
         } catch (Exception e) {
             System.debug(e.getMessage());
         }
@@ -97,6 +97,7 @@ public with sharing class scholarshipEligibleListViewController {
                 WHERE Open_Date__c <= :nowDate AND Close_Date__c >= :nowDate AND RecordType.DeveloperName IN ('Scholarship', 'Graduate_Scholarship', 'Signature_Programs')
 //                WHERE Open_Date__c <= TODAY AND Close_Date__c >= TODAY AND RecordType.DeveloperName IN ('Scholarship', 'Graduate_Scholarship', 'Signature_Programs')
                 AND Do_Not_Show_On_Scholarship_List__c = FALSE
+                WITH SYSTEM_MODE
                 ORDER BY Name ASC NULLS FIRST
         ];
 
@@ -140,6 +141,7 @@ public with sharing class scholarshipEligibleListViewController {
                     FROM Scholarship_Applicant__c
                     WHERE Scholarship__r.Id = :scholarshipIds
                     AND Contact__c = :resolvedContactId
+                    WITH SYSTEM_MODE
                     ORDER BY Scholarship_Date_Started__c DESC
             ];
         }

@@ -1,0 +1,5 @@
+<design:component label="St. Thomas Current Student 2027 Template">
+    <design:attribute name="primaryColor" label="Primary Brand Color" default="#510c76" description="Utility bar, hamburger lines, mobile menu accents, footer icon hover fill" />
+    <design:attribute name="accentColor" label="Accent Color" default="#982eb4" description="Primary button background and border" />
+    <design:attribute name="searchOverlayColor" label="Search Overlay Color" default="#340e51" description="Background of the full-screen search overlay" />
+</design:component>

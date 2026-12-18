@@ -395,6 +395,7 @@ export default class ScholarshipEmergencyGrantLwc extends NavigationMixin(Lightn
         const datesValid = this.meetingDatesValid();
         const validation = validateForSubmit({
             questions: this.questions,
+            expenseOptions: this.expenseOptions,
             selectedExpenses: this.selectedExpenses,
             otherExpense: this.otherExpense,
             completionStatementHtml: this.completionStatementHtml,

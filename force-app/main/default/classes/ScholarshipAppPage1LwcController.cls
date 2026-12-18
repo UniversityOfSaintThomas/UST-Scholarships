@@ -160,7 +160,7 @@ public with sharing class ScholarshipAppPage1LwcController {
         }
 
         try {
-            upsert applicant;
+            upsert as system applicant;
         } catch (DmlException ex) {
             result.message = 'Scholarship not saved: ' + ex.getDmlMessage(0);
             return result;
@@ -243,6 +243,7 @@ public with sharing class ScholarshipAppPage1LwcController {
                 WHERE SobjectType = 'Scholarship__c'
                 AND Id = :scholarship.RecordTypeId
                 AND DeveloperName IN ('Graduate_Scholarship', 'Scholarship', 'Signature_Programs', 'Emergency_Grant')
+                WITH SYSTEM_MODE
         ];
         if (scholarshipType.isEmpty()) {
             return warnings;

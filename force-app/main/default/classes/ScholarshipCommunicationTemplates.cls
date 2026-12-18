@@ -24,6 +24,7 @@ public with sharing class ScholarshipCommunicationTemplates {
                         Name
                 FROM PermissionSet
                 WHERE Name = 'Application_Community'
+                WITH SYSTEM_MODE
         ];
 
         if (permissionSets.size() > 0) {
@@ -42,6 +43,7 @@ public with sharing class ScholarshipCommunicationTemplates {
                             WHERE ParentId IN :permissionSetIds
                             AND SetupEntityType = 'OrgWideEmailAddress'
                     )
+                    WITH SYSTEM_MODE
                     ORDER BY Address
             ];
 
@@ -69,6 +71,7 @@ public with sharing class ScholarshipCommunicationTemplates {
                         Recommender_2_Email_Template_Folder__c
                 FROM Scholarship__c
                 WHERE Id = :scholarshipRecordId
+                WITH SYSTEM_MODE
         ];
 
         if (scholarshipRecord.size() > 0) {
@@ -100,6 +103,7 @@ public with sharing class ScholarshipCommunicationTemplates {
 //                        'Recommender 1 Scholarship Templates',
 //                        'Recommender 2 Scholarship Templates')
 //                AND Folder.Name = NULL
+                WITH SYSTEM_MODE
                 ORDER BY Name
         ];
 

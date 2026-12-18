@@ -1,0 +1,61 @@
+/*
+ * St. Thomas 2026 Template - SLDS Styling Hook Overrides
+ *
+ * Sets standard SLDS / SLDS2 design tokens (styling hooks) at :root so every
+ * Lightning/SLDS component rendered on the site (Aura or LWC, including
+ * inside Shadow DOM) picks them up automatically. Custom properties inherit
+ * through Shadow DOM boundaries even though normal styles don't, so this
+ * only needs to be set once, here.
+ *
+ * Reference: https://www.lightningdesignsystem.com/2e1ef8501/p/38dd63-styling-hooks
+ */
+
+:root {
+    /* Form element labels (e.g. input, textarea, combobox labels) */
+    --lwc-formLabelFontSize: 1rem;
+    --lwc-fontSize3: 1rem;
+    --lwc-colorBorder: #000060;
+    --lwc-borderRadiusMedium: 0;
+    --lwc-colorTextLabel: #0a0a0a;
+    --lwc-colorText: #0a0a0a;
+    --lwc-brandTextLink: #000060;
+
+    --slds-c-input-label-font-size: 1rem;
+    --slds-c-textarea-color-border: #000060;
+    --slds-c-input-color-border: #000060;
+    --slds-c-select-color-border: #000060;
+    --slds-c-input-radius-border: 0;
+
+    /* Checkbox and radio borders. Without these, SLDS falls back to
+       --lwc-colorBorderInput, which this site's branding sets to #F4F4F4
+       (nearly invisible on white). The -checked hooks are needed too: SLDS
+       swaps to them on :checked and would otherwise fall back the same way. */
+    --slds-c-checkbox-color-border: #000060;
+    --slds-c-checkbox-color-border-checked: #000060;
+    --slds-c-radio-color-border: #000060;
+    --slds-c-radio-color-border-checked: #000060;
+
+    /* Uncomment / adjust any of these as needed: */
+     --slds-c-input-font-size: 1rem;
+     --slds-c-button-font-size: 1rem;
+     --slds-c-checkbox-label-font-size: 1rem;
+     --slds-c-radio-label-font-size: 1rem;
+}
+
+/*
+ * Move the "required" asterisk to appear after the label text instead of
+ * before it. This site runs LWC synthetic shadow DOM, so base-component
+ * markup (.slds-form-element__label, .slds-required) is injected as plain
+ * global stylesheet rules rather than sealed inside a real shadow root -
+ * standard selectors reach it fine. Verified live against the "drop-in"
+ * form (lightning-textarea required field).
+ */
+.slds-form-element__label {
+    display: inline-flex;
+    align-items: baseline;
+}
+
+.slds-form-element__label .slds-required {
+    order: 1;
+    margin: 0 0 0 0.25rem;
+}

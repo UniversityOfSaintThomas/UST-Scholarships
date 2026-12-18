@@ -19,11 +19,12 @@ function isBlank(value) {
 }
 
 /**
- * @param {{questions: Array, selectedExpenses: string[], otherExpense: string, completionStatementHtml: string, signature: string}} application
- *        What the applicant has on the page.
+ * @param {{questions: Array, expenseOptions: string[], selectedExpenses: string[], otherExpense: string, completionStatementHtml: string, signature: string}} application
+ *        What the applicant has on the page. When expenseOptions is given and empty, the expense question is not
+ *        shown, so no expense is required.
  * @returns {{isValid: boolean, errors: Object<string, string>}} The first problem found for each field.
  */
-export function validateForSubmit({questions, selectedExpenses, otherExpense, completionStatementHtml, signature}) {
+export function validateForSubmit({questions, expenseOptions, selectedExpenses, otherExpense, completionStatementHtml, signature}) {
     const errors = {};
 
     // Every configured question needs an answer.
@@ -33,9 +34,10 @@ export function validateForSubmit({questions, selectedExpenses, otherExpense, co
         }
     });
 
-    // At least one expense, and "Other" needs its text. Documents are optional.
+    // At least one expense when the scholarship offers any, and "Other" needs its text. Documents are optional.
+    const expensesAsked = !Array.isArray(expenseOptions) || expenseOptions.length > 0;
     const selected = selectedExpenses || [];
-    if (selected.length === 0) {
+    if (expensesAsked && selected.length === 0) {
         errors.expenses = EXPENSES_MESSAGE;
     } else if (selected.includes(OTHER_EXPENSE) && isBlank(otherExpense)) {
         errors.expensesOther = OTHER_EXPENSE_MESSAGE;

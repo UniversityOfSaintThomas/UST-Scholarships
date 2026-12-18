@@ -254,6 +254,7 @@ public with sharing class ScholarshipAppLwcService {
                             Emergency_Grant_Eligible_Expenses__c, Emergency_Grant_Upload_Documents__c
                     FROM Scholarship__c
                     WHERE Scholarship_ID__c = :sid
+                    WITH SYSTEM_MODE
                     LIMIT 1
             ];
             return scholarships.isEmpty() ? null : scholarships[0];
@@ -284,6 +285,7 @@ public with sharing class ScholarshipAppLwcService {
                     SELECT ContactId
                     FROM User
                     WHERE Id = :userId
+                    WITH SYSTEM_MODE
             ];
             return users.isEmpty() ? null : users[0].ContactId;
         }
@@ -393,6 +395,7 @@ public with sharing class ScholarshipAppLwcService {
                     SELECT Id
                     FROM Task
                     WHERE WhatId = :scholarshipAppId
+                    WITH SYSTEM_MODE
             ];
             Set<Id> taskIds = new Set<Id>();
             for (Task t : tasks) {
@@ -404,6 +407,7 @@ public with sharing class ScholarshipAppLwcService {
                     FROM EmailMessage
                     WHERE ActivityId IN :taskIds
                     AND ToAddress = :toAddress
+                    WITH SYSTEM_MODE
                     ORDER BY CreatedDate DESC, LastModifiedDate DESC
                     LIMIT 1
             ];

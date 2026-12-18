@@ -147,6 +147,7 @@ public with sharing class ScholarshipAppRecommenderLwcController {
                             Scholarship__r.Recommender_Question__c, Scholarship__r.Recommender2_Question__c
                     FROM Scholarship_Applicant__c
                     WHERE Id = :applicantId
+                    WITH SYSTEM_MODE
                     LIMIT 1
             ];
             return applicants.isEmpty() ? null : applicants[0];
@@ -156,7 +157,7 @@ public with sharing class ScholarshipAppRecommenderLwcController {
             Scholarship_Applicant__c toUpdate = new Scholarship_Applicant__c(Id = applicantId);
             toUpdate.put(field(recommenderNumber, 'Recommendation', '__c'), recommendationHtml);
             toUpdate.put(field(recommenderNumber, 'Recommendation', '_Received__c'), Datetime.now());
-            update toUpdate;
+            update as system toUpdate;
         }
     }
 
